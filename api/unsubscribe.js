@@ -24,6 +24,29 @@ module.exports = async (req, res) => {
       '<h1>This link is not valid</h1><p>Please use the unsubscribe link from a recent email, or email cristimaxinmihai@yahoo.com and we will remove you.</p>'));
   }
 
+  // Daily encouragement emails have their own switch.
+  if (req.query && req.query.type === 'encouragement') {
+    try {
+      const h = { apikey: SERVICE_KEY, Authorization: 'Bearer ' + SERVICE_KEY, 'Content-Type': 'application/json' };
+      const pr = await fetch(SUPABASE_URL + '/rest/v1/profiles?select=id&unsubscribe_token=eq.' + token, { headers: h });
+      const people = pr.ok ? await pr.json() : [];
+      if (!people.length) {
+        return res.status(404).send(page('Not found',
+          '<h1>This link is no longer valid</h1><p>The account may have been deleted. If you still receive emails, write to cristimaxinmihai@yahoo.com.</p>'));
+      }
+      const up = await fetch(SUPABASE_URL + '/rest/v1/encouragement_profiles?user_id=eq.' + people[0].id, {
+        method: 'PATCH', headers: h, body: JSON.stringify({ email_enabled: false })
+      });
+      if (!up.ok) throw new Error('patch ' + up.status);
+      return res.status(200).send(page('Unsubscribed',
+        '<h1>Daily encouragement emails stopped</h1><p>You will no longer get them by email. You can still read your daily encouragement at askbibleanswers.com, or turn it off there.</p>'));
+    } catch (err) {
+      console.error('unsubscribe encouragement error', err);
+      return res.status(500).send(page('Something went wrong',
+        '<h1>Something went wrong</h1><p>Please email cristimaxinmihai@yahoo.com and we will remove you right away.</p>'));
+    }
+  }
+
   try {
     const resp = await fetch(
       SUPABASE_URL + '/rest/v1/profiles?unsubscribe_token=eq.' + token,

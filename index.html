@@ -567,6 +567,67 @@ body {
             <p id="paywallFreeNote" style="font-size:13px;color:var(--text-secondary);margin:0;">Not now? You still get 1 free question every day.</p>
         </div>
 
+        <!-- Daily encouragement -->
+        <style>
+            #encourageBox { background:#fff; border:1px solid var(--border-color); border-radius:14px; padding:22px 20px; margin-bottom:50px; text-align:left; scroll-margin-top:80px; }
+            #encourageBox h3 { margin:0 0 6px; font-size:20px; }
+            #encourageBox .enc-sub { color:var(--text-secondary); font-size:14.5px; margin:0 0 16px; line-height:1.5; }
+            #encourageBox .enc-btn { background:var(--accent-color); color:#fff; border:none; border-radius:24px; padding:11px 20px; font-size:15px; font-weight:600; cursor:pointer; font-family:inherit; }
+            #encourageBox .enc-link { background:none; border:none; color:var(--accent-color); font-size:13.5px; cursor:pointer; padding:0; font-family:inherit; text-decoration:underline; }
+            #encourageBox .enc-topics { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px; }
+            #encourageBox .enc-topic { border:1.5px solid var(--border-color); background:#f7f8fa; border-radius:18px; padding:8px 13px; font-size:14px; cursor:pointer; font-family:inherit; color:#111; }
+            #encourageBox .enc-topic[aria-pressed="true"] { background:#e8efff; border-color:var(--accent-color); color:#0039b3; font-weight:600; }
+            #encourageBox label.enc-label { display:block; font-size:14px; font-weight:600; margin:0 0 6px; }
+            #encourageBox textarea { width:100%; box-sizing:border-box; border:1.5px solid var(--border-color); border-radius:10px; padding:10px 12px; font-size:16px; font-family:inherit; resize:vertical; min-height:74px; }
+            #encourageBox .enc-note { font-size:12.5px; color:#888; margin:6px 0 14px; line-height:1.45; }
+            #encourageBox .enc-check { display:flex; align-items:center; gap:8px; font-size:14px; margin:0 0 16px; cursor:pointer; }
+            #encourageBox .enc-check input { width:18px; height:18px; margin:0; }
+            #encourageBox .enc-msg { white-space:pre-line; font-size:16px; line-height:1.6; margin:0 0 14px; color:#222; }
+            #encourageBox blockquote { margin:0 0 14px; padding:12px 16px; border-left:3px solid var(--accent-color); background:#f5f7fb; border-radius:0 10px 10px 0; }
+            #encourageBox blockquote p { margin:0; font-style:italic; line-height:1.55; }
+            #encourageBox blockquote cite { display:block; margin-top:6px; font-style:normal; font-size:13.5px; color:var(--text-secondary); }
+            #encourageBox .enc-foot { display:flex; flex-wrap:wrap; gap:14px; align-items:center; font-size:13px; color:#888; }
+            #encourageBox .enc-error { color:#b00020; font-size:14px; margin:10px 0 0; min-height:1em; }
+        </style>
+        <div id="encourageBox" aria-live="polite">
+            <div style="font-size:13px;color:var(--text-secondary);margin-bottom:6px;">💛 Daily Encouragement</div>
+
+            <div id="encIntro">
+                <h3>A word of hope, every morning</h3>
+                <p class="enc-sub">Tell us what you're carrying, like raising kids on your own, loneliness or money worries, and get a short encouragement with a Bible verse chosen for you, every day. Free.</p>
+                <button class="enc-btn" id="encStartBtn" type="button">Get my daily encouragement</button>
+            </div>
+
+            <div id="encForm" hidden>
+                <h3>What would you like encouragement with?</h3>
+                <p class="enc-sub">Choose one or more. You can change this anytime.</p>
+                <div class="enc-topics" id="encTopics"></div>
+                <label class="enc-label" for="encAbout">Anything you'd like to share? <span style="font-weight:400;color:#888;">(optional)</span></label>
+                <textarea id="encAbout" maxlength="300" placeholder="For example: I'm a single mom of two and the evenings feel long."></textarea>
+                <p class="enc-note">Kept private and used only to write your encouragement. Please leave out names and anything you'd rather not store.</p>
+                <label class="enc-check"><input type="checkbox" id="encEmail" checked> Also email it to me every morning</label>
+                <div style="display:flex;gap:16px;align-items:center;">
+                    <button class="enc-btn" id="encSaveBtn" type="button">Save</button>
+                    <button class="enc-link" id="encCancelBtn" type="button">Cancel</button>
+                </div>
+                <p class="enc-error" id="encError"></p>
+            </div>
+
+            <div id="encToday" hidden>
+                <h3 id="encTodayTitle">Your encouragement for today</h3>
+                <p class="enc-msg" id="encMessage"></p>
+                <blockquote><p id="encVerse"></p><cite id="encRef"></cite></blockquote>
+                <div class="enc-foot">
+                    <span id="encEmailNote"></span>
+                    <button class="enc-link" id="encEditBtn" type="button">Edit my topics</button>
+                    <button class="enc-link" id="encOffBtn" type="button">Turn off</button>
+                </div>
+                <p class="enc-error" id="encError2"></p>
+            </div>
+
+            <p id="encLoading" class="enc-sub" hidden style="margin:0;">Preparing your encouragement…</p>
+        </div>
+
         <div class="section-title">Explore Topics</div>
         <div class="topics-grid">
             <div class="topic-card" onclick="searchAndRun('pray')">
@@ -1874,6 +1935,143 @@ if (!clientId) { clientId = (crypto.randomUUID ? crypto.randomUUID() : String(Da
                 });
             }).observe(aiMessagesEl, { childList: true });
         }
+    </script>
+    <script>
+    // ---- DAILY ENCOURAGEMENT ----
+    (function () {
+        const API = 'https://askbibleanswers.com/api/encouragement';
+        const TOPICS = [
+            ['single_parent', 'Raising kids on my own'], ['motherhood', 'Being a mom'],
+            ['loneliness', 'Loneliness'], ['anxiety', 'Worry & anxiety'], ['money', 'Money worries'],
+            ['health', 'Health'], ['marriage', 'Marriage & relationships'], ['grief', 'Grief & loss'],
+            ['work', 'Work & purpose'], ['faith', 'Doubt & faith'], ['self_worth', 'Feeling not good enough']
+        ];
+        const $ = (id) => document.getElementById(id);
+        let state = { profile: null, today: null, loadedFor: null };
+        let wantSetup = false;
+
+        function show(which) {
+            ['encIntro', 'encForm', 'encToday', 'encLoading'].forEach((id) => { $(id).hidden = id !== which; });
+        }
+
+        async function token() {
+            const { data } = await sb.auth.getSession();
+            return data && data.session ? data.session.access_token : null;
+        }
+
+        async function call(method, body) {
+            const t = await token();
+            if (!t) throw new Error('sign_in_required');
+            const r = await fetch(API, {
+                method: method,
+                headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
+                body: body ? JSON.stringify(body) : undefined
+            });
+            const data = await r.json().catch(() => ({}));
+            if (!r.ok) throw new Error(data.error || 'server_error');
+            return data;
+        }
+
+        function renderTopics(selected) {
+            const box = $('encTopics');
+            box.innerHTML = '';
+            TOPICS.forEach(function (t) {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'enc-topic';
+                b.dataset.key = t[0];
+                b.textContent = t[1];
+                b.setAttribute('aria-pressed', selected.includes(t[0]) ? 'true' : 'false');
+                b.onclick = function () { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); };
+                box.appendChild(b);
+            });
+        }
+
+        function openForm() {
+            const p = state.profile || { topics: [], about: '', email_enabled: true };
+            renderTopics(p.topics);
+            $('encAbout').value = p.about || '';
+            $('encEmail').checked = p.email_enabled !== false;
+            $('encError').textContent = '';
+            $('encCancelBtn').hidden = !state.profile;
+            show('encForm');
+        }
+
+        function renderToday() {
+            const t = state.today;
+            if (!t) { show('encIntro'); return; }
+            $('encMessage').textContent = t.message;
+            $('encVerse').textContent = '“' + t.verse_text + '”';
+            $('encRef').textContent = '— ' + t.verse_ref + ' (KJV)';
+            $('encEmailNote').textContent = state.profile && state.profile.email_enabled ? 'Also sent to your email each morning.' : '';
+            $('encError2').textContent = '';
+            show('encToday');
+        }
+
+        async function load() {
+            if (!currentUser) { state = { profile: null, today: null, loadedFor: null }; show('encIntro'); return; }
+            if (state.loadedFor === currentUser.id) return;
+            state.loadedFor = currentUser.id;
+            show('encLoading');
+            try {
+                const data = await call('GET');
+                state.profile = data.profile;
+                state.today = data.today;
+                if (state.profile) renderToday();
+                else if (wantSetup) { wantSetup = false; openForm(); setTimeout(() => $('encourageBox').scrollIntoView({ behavior: 'smooth', block: 'start' }), 900); }
+                else show('encIntro');
+            } catch (e) {
+                state.loadedFor = null;
+                show('encIntro');
+            }
+        }
+
+        $('encStartBtn').onclick = function () {
+            if (!currentUser) {
+                wantSetup = true;
+                openAuthModal('signup');
+                setAuthMessage('Create a free account to get your daily encouragement.', 'success');
+                return;
+            }
+            openForm();
+        };
+        $('encCancelBtn').onclick = function () { state.profile ? renderToday() : show('encIntro'); };
+        $('encEditBtn').onclick = openForm;
+
+        $('encSaveBtn').onclick = async function () {
+            const topics = Array.from(document.querySelectorAll('#encTopics .enc-topic[aria-pressed="true"]')).map((b) => b.dataset.key);
+            if (!topics.length) { $('encError').textContent = 'Please choose at least one.'; return; }
+            const btn = $('encSaveBtn');
+            btn.disabled = true; btn.textContent = 'Saving…';
+            const hadProfile = !!state.profile;
+            try {
+                const data = await call('POST', { topics: topics, about: $('encAbout').value, email_enabled: $('encEmail').checked });
+                state.profile = data.profile;
+                state.today = data.today;
+                renderToday();
+                if (hadProfile) $('encError2').textContent = 'Saved. Your new topics apply from tomorrow.';
+            } catch (e) {
+                $('encError').textContent = e.message === 'sign_in_required' ? 'Please sign in again.' : 'Something went wrong. Please try again.';
+            } finally {
+                btn.disabled = false; btn.textContent = 'Save';
+            }
+        };
+
+        $('encOffBtn').onclick = async function () {
+            if (!confirm('Turn off daily encouragement? Your topics and past encouragements will be deleted.')) return;
+            try {
+                await call('DELETE');
+                state.profile = null; state.today = null;
+                show('encIntro');
+            } catch (e) {
+                $('encError2').textContent = 'Something went wrong. Please try again.';
+            }
+        };
+
+        sb.auth.onAuthStateChange(function () { setTimeout(load, 0); });
+        sb.auth.getSession().then(function () { load(); });
+        if (location.hash === '#encourageBox') setTimeout(() => $('encourageBox').scrollIntoView({ block: 'start' }), 600);
+    })();
     </script>
 </body>
 </html>

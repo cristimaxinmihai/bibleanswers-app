@@ -437,10 +437,24 @@ async function sendSequenceEmails() {
   );
   const byId = new Map((profs || []).map((p) => [p.id, p]));
 
+  // People who get the daily encouragement email already hear from us every
+  // morning, so they skip the follow-up sequence (one email a day at most).
+  let encouraged = new Set();
+  try {
+    const enc = await sb(
+      'encouragement_profiles?select=user_id&email_enabled=eq.true' +
+      '&user_id=in.(' + logs.map((l) => l.user_id).join(',') + ')'
+    );
+    encouraged = new Set((enc || []).map((e) => e.user_id));
+  } catch (e) {
+    // Table not created yet: nobody is skipped.
+  }
+
   let count = 0;
   for (const log of logs) {
     const prof = byId.get(log.user_id);
     if (!prof || !prof.email || !prof.daily_email || !prof.created_at) continue;
+    if (encouraged.has(log.user_id)) continue;
 
     // Already paying: stop the sequence, send nothing.
     if (PAYING.includes(prof.subscription_status)) {
