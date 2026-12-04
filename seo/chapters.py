@@ -43,6 +43,24 @@ h1{font-family:Lora,Georgia,serif;font-size:34px;line-height:1.25;margin:0 0 10p
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--blue);color:#fff;text-align:center;font-weight:800;padding:15px;text-decoration:none;font-size:17px;box-shadow:0 -2px 12px rgba(0,0,0,.15)}
 @media(min-width:900px){.bar{display:none}body{padding-bottom:0}}"""
 
+STOP = set('the a an and of to in for is his he him that with as by on be are was it they their them who from this not but all have at what when will you your we our us or so which were has had into out than then there these those its can no one every after before about over upon'.split())
+def words(note):
+    t = ' '.join(note['themes']) * 2 + ' ' + note['sum'] + ' ' + note['title']
+    return set(w for w in re.findall(r"[a-z]+", t.lower()) if len(w) > 3 and w not in STOP)
+
+def related(book, n, k=4):
+    me = words(NOTES[book][n]); out = []
+    for b, notes in NOTES.items():
+        for c, nt in notes.items():
+            if (b, c) == (book, n) or (b == book and abs(c - n) <= 1):
+                continue
+            sc = len(me & words(nt)) + (0.5 if b != book else 0)
+            out.append((sc, b, c, nt['title']))
+    out.sort(key=lambda x: -x[0])
+    same = [o for o in out if o[1] == book][:2]
+    other = [o for o in out if o[1] != book][:k - len(same)]
+    return same + other
+
 def page(book, n, total, verses, note):
     s = slug(book)
     url = f"{SITE}/{s}-{n}/"
@@ -78,6 +96,7 @@ def page(book, n, total, verses, note):
 <h2>Questions people ask about {e(book)} {n}</h2><ul class="qs">{qs}</ul>
 <h2>{e(book)} chapter {n} (KJV)</h2><div class="text">{text}</div>
 <div class="nav">{prev}{nxt}</div>
+<h2>Related chapters</h2><ul class="qs">{''.join(f'<li><a href="/{slug(b)}-{c}/">{e(b)} {c}: {e(t)}</a></li>' for _, b, c, t in related(book, n))}</ul>
 <div class="cta"><h2 style="margin-top:0">Have a question about {e(book)} {n}?</h2><p>Ask in your own words and get an answer grounded in Scripture.</p><a class="btn" href="{e(ask(main_q, book, n, 'bottom'))}">Ask BibleAnswers</a></div>
 <p class="note">Scripture quoted from the King James Version, which is in the public domain. BibleAnswers does not speak for any single denomination. Read about our <a href="/editorial.html">editorial approach</a>.</p>
 </main>
