@@ -20,6 +20,8 @@ from content_mark import MARK
 from content_matthew import MATTHEW
 from content_luke import LUKE
 from content_psalms1 import PSALMS
+from content_psalms2 import PSALMS2
+PSALMS.update(PSALMS2)
 from content_wisdom import PROVERBS, ECCLESIASTES
 from content_nt_rest import ACTS, SECOND_COR, REVELATION
 from content_hebrews import HEBREWS, FIRST_TIM, SECOND_PETER
