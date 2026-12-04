@@ -13,7 +13,8 @@ import sys
 sys.path.insert(0, HERE)
 from content_john import JOHN
 from content_romans import ROMANS
-NOTES = {'John': JOHN, 'Romans': ROMANS}
+from content_epistles1 import EPHESIANS, PHILIPPIANS, JAMES
+NOTES = {'John': JOHN, 'Romans': ROMANS, 'Ephesians': EPHESIANS, 'Philippians': PHILIPPIANS, 'James': JAMES}
 
 def slug(book):
     return re.sub(r'[^a-z0-9]+', '-', book.lower()).strip('-')
