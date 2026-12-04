@@ -4,3 +4,4 @@ Allow: /
 Sitemap: https://askbibleanswers.com/sitemap.xml
 Sitemap: https://askbibleanswers.com/bible-sitemap.xml
 Sitemap: https://askbibleanswers.com/verses-sitemap.xml
+Sitemap: https://askbibleanswers.com/topics-sitemap.xml

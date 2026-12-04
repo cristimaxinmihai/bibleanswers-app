@@ -12,6 +12,7 @@ import chapters as c
 
 e, SITE, ROOT, CSS = c.e, c.SITE, c.ROOT, c.CSS
 PER_CHAPTER = 3
+TOPIC_MAP = defaultdict(list)
 FAMOUS = '''Genesis 1:1 Genesis 1:27 Genesis 2:24 Genesis 12:2 Genesis 50:20 Exodus 14:14 Exodus 20:3 Exodus 33:14 Numbers 6:24 Deuteronomy 6:5 Deuteronomy 31:6 Deuteronomy 31:8
 Joshua 1:8 Joshua 1:9 Joshua 24:15 Ruth 1:16 1Samuel 16:7 2Chronicles 7:14 Nehemiah 8:10 Esther 4:14 Job 19:25 Psalms 1:1 Psalms 19:14 Psalms 23:1 Psalms 23:4 Psalms 27:1
 Psalms 34:8 Psalms 37:4 Psalms 46:1 Psalms 46:10 Psalms 51:10 Psalms 91:1 Psalms 103:12 Psalms 118:24 Psalms 119:105 Psalms 121:1 Psalms 139:14 Psalms 147:3 Proverbs 3:5 Proverbs 3:6
@@ -123,6 +124,7 @@ def verse_page(item, siblings, similar, prev, nxt):
 <h2>{e(ref)} in context</h2><div class="text">{ctx}</div><p><a href="{cs}#v{k}" style="color:var(--blue);font-weight:600">Read all of {e(bk)} {ch} →</a></p>
 <h2>Questions about {e(ref)}</h2><ul class="qs">{qhtml}</ul>
 <h2>Themes</h2><ul class="tags">{''.join(f'<li>{e(t)}</li>' for t in note['themes'])}</ul>
+{(lambda tp: f'<h2>Topics with this verse</h2><ul class="qs">' + ''.join(f'<li><a href="/{s_}/">What does the Bible say about {e(n_)}?</a></li>' for s_, n_ in tp[:4]) + '</ul>' if tp else '')(TOPIC_MAP.get((book, ch, k), []))}
 {f'<h2>Verses that say something similar</h2><div class="keys">{sim}</div>' if sim else ''}
 {f'<h2>More from {e(bk)} {ch}</h2><ul class="qs">{sib}</ul>' if sib else ''}
 <div class="nav">{pv}{nx}</div>
