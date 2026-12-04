@@ -26,6 +26,8 @@ from content_psalms3 import PSALMS3
 PSALMS.update(PSALMS3)
 from content_psalms4 import PSALMS4
 PSALMS.update(PSALMS4)
+from content_psalms5 import PSALMS5
+PSALMS.update(PSALMS5)
 from content_wisdom import PROVERBS, ECCLESIASTES
 from content_nt_rest import ACTS, SECOND_COR, REVELATION
 from content_hebrews import HEBREWS, FIRST_TIM, SECOND_PETER
