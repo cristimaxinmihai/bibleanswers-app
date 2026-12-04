@@ -27,6 +27,8 @@ from content_1sam import FIRST_SAM
 from content_2sam import SECOND_SAM
 from content_job import JOB
 from content_isaiah1 import ISAIAH
+from content_isaiah2 import ISAIAH2
+ISAIAH.update(ISAIAH2)
 from content_ot1 import DANIEL, ESTHER, LAMENTATIONS, JOEL, HABAKKUK, MALACHI
 from content_genesis2 import GENESIS2
 GENESIS.update(GENESIS2)
