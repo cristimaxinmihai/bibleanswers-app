@@ -112,7 +112,7 @@ def page(book, n, total, verses, note):
     nxt = f'<a href="/{s}-{n+1}/">{book} {n+1} →</a>' if (n + 1) in NOTES[book_label] else '<span></span>'
     faq = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": f"What is {book} {n} about?", "acceptedAnswer": {"@type": "Answer", "text": note['sum']}},
-        {"@type": "Question", "name": f"What are the key verses in {book} {n}?", "acceptedAnswer": {"@type": "Answer", "text": ' '.join(f"{book} {n}:{k}: {verses[k-1]}" for k in note['keys'][:3])}}]}
+        {"@type": "Question", "name": f"What are the key verses in {book} {n}?", "acceptedAnswer": {"@type": "Answer", "text": ' '.join(f"{book} {n}:{k}: {verses[k-1]}" for k in [k for k in note['keys'] if 0 < k <= len(verses)][:3])}}]}
     art = {"@context": "https://schema.org", "@type": "Article", "headline": f"{book} {n}: {note['title']}", "url": url,
            "publisher": {"@type": "Organization", "name": "BibleAnswers", "url": SITE + "/"}, "about": f"{book} chapter {n}"}
     return f"""<!DOCTYPE html>
