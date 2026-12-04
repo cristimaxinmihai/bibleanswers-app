@@ -27,6 +27,7 @@ from content_1sam import FIRST_SAM
 from content_2sam import SECOND_SAM
 from content_job import JOB
 from content_1kings import FIRST_KINGS
+from content_2kings import SECOND_KINGS
 from content_isaiah1 import ISAIAH
 from content_isaiah2 import ISAIAH2
 ISAIAH.update(ISAIAH2)
@@ -45,7 +46,7 @@ from content_wisdom import PROVERBS, ECCLESIASTES
 from content_nt_rest import ACTS, SECOND_COR, REVELATION
 from content_hebrews import HEBREWS, FIRST_TIM, SECOND_PETER
 from content_short1 import FIRST_THESS, SECOND_THESS, SECOND_TIM, TITUS, PHILEMON, SECOND_JOHN, THIRD_JOHN, JUDE, RUTH, JONAH
-NOTES = {'John': JOHN, 'Romans': ROMANS, 'Ephesians': EPHESIANS, 'Philippians': PHILIPPIANS, 'James': JAMES, 'Galatians': GALATIANS, 'Colossians': COLOSSIANS, '1 John': FIRST_JOHN, '1 Peter': FIRST_PETER, '1 Corinthians': FIRST_COR, '1 Thessalonians': FIRST_THESS, '2 Thessalonians': SECOND_THESS, '2 Timothy': SECOND_TIM, 'Titus': TITUS, 'Philemon': PHILEMON, '2 John': SECOND_JOHN, '3 John': THIRD_JOHN, 'Jude': JUDE, 'Ruth': RUTH, 'Jonah': JONAH, 'Mark': MARK, 'Hebrews': HEBREWS, '1 Timothy': FIRST_TIM, '2 Peter': SECOND_PETER, 'Matthew': MATTHEW, 'Luke': LUKE, 'Acts': ACTS, '2 Corinthians': SECOND_COR, 'Revelation': REVELATION, 'Proverbs': PROVERBS, 'Ecclesiastes': ECCLESIASTES, 'Psalms': PSALMS, 'Genesis': GENESIS, 'Daniel': DANIEL, 'Esther': ESTHER, 'Lamentations': LAMENTATIONS, 'Joel': JOEL, 'Habakkuk': HABAKKUK, 'Malachi': MALACHI, 'Exodus': EXODUS, 'Joshua': JOSHUA, 'Judges': JUDGES, '1 Samuel': FIRST_SAM, '2 Samuel': SECOND_SAM, 'Job': JOB, 'Isaiah': ISAIAH, '1 Kings': FIRST_KINGS}
+NOTES = {'John': JOHN, 'Romans': ROMANS, 'Ephesians': EPHESIANS, 'Philippians': PHILIPPIANS, 'James': JAMES, 'Galatians': GALATIANS, 'Colossians': COLOSSIANS, '1 John': FIRST_JOHN, '1 Peter': FIRST_PETER, '1 Corinthians': FIRST_COR, '1 Thessalonians': FIRST_THESS, '2 Thessalonians': SECOND_THESS, '2 Timothy': SECOND_TIM, 'Titus': TITUS, 'Philemon': PHILEMON, '2 John': SECOND_JOHN, '3 John': THIRD_JOHN, 'Jude': JUDE, 'Ruth': RUTH, 'Jonah': JONAH, 'Mark': MARK, 'Hebrews': HEBREWS, '1 Timothy': FIRST_TIM, '2 Peter': SECOND_PETER, 'Matthew': MATTHEW, 'Luke': LUKE, 'Acts': ACTS, '2 Corinthians': SECOND_COR, 'Revelation': REVELATION, 'Proverbs': PROVERBS, 'Ecclesiastes': ECCLESIASTES, 'Psalms': PSALMS, 'Genesis': GENESIS, 'Daniel': DANIEL, 'Esther': ESTHER, 'Lamentations': LAMENTATIONS, 'Joel': JOEL, 'Habakkuk': HABAKKUK, 'Malachi': MALACHI, 'Exodus': EXODUS, 'Joshua': JOSHUA, 'Judges': JUDGES, '1 Samuel': FIRST_SAM, '2 Samuel': SECOND_SAM, 'Job': JOB, 'Isaiah': ISAIAH, '1 Kings': FIRST_KINGS, '2 Kings': SECOND_KINGS}
 
 def slug(book):
     return re.sub(r'[^a-z0-9]+', '-', book.lower()).strip('-')
