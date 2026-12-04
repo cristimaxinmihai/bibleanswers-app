@@ -17,8 +17,9 @@ from content_epistles1 import EPHESIANS, PHILIPPIANS, JAMES
 from content_epistles2 import GALATIANS, COLOSSIANS, FIRST_JOHN, FIRST_PETER
 from content_1cor import FIRST_COR
 from content_mark import MARK
+from content_hebrews import HEBREWS, FIRST_TIM, SECOND_PETER
 from content_short1 import FIRST_THESS, SECOND_THESS, SECOND_TIM, TITUS, PHILEMON, SECOND_JOHN, THIRD_JOHN, JUDE, RUTH, JONAH
-NOTES = {'John': JOHN, 'Romans': ROMANS, 'Ephesians': EPHESIANS, 'Philippians': PHILIPPIANS, 'James': JAMES, 'Galatians': GALATIANS, 'Colossians': COLOSSIANS, '1 John': FIRST_JOHN, '1 Peter': FIRST_PETER, '1 Corinthians': FIRST_COR, '1 Thessalonians': FIRST_THESS, '2 Thessalonians': SECOND_THESS, '2 Timothy': SECOND_TIM, 'Titus': TITUS, 'Philemon': PHILEMON, '2 John': SECOND_JOHN, '3 John': THIRD_JOHN, 'Jude': JUDE, 'Ruth': RUTH, 'Jonah': JONAH, 'Mark': MARK}
+NOTES = {'John': JOHN, 'Romans': ROMANS, 'Ephesians': EPHESIANS, 'Philippians': PHILIPPIANS, 'James': JAMES, 'Galatians': GALATIANS, 'Colossians': COLOSSIANS, '1 John': FIRST_JOHN, '1 Peter': FIRST_PETER, '1 Corinthians': FIRST_COR, '1 Thessalonians': FIRST_THESS, '2 Thessalonians': SECOND_THESS, '2 Timothy': SECOND_TIM, 'Titus': TITUS, 'Philemon': PHILEMON, '2 John': SECOND_JOHN, '3 John': THIRD_JOHN, 'Jude': JUDE, 'Ruth': RUTH, 'Jonah': JONAH, 'Mark': MARK, 'Hebrews': HEBREWS, '1 Timothy': FIRST_TIM, '2 Peter': SECOND_PETER}
 
 def slug(book):
     return re.sub(r'[^a-z0-9]+', '-', book.lower()).strip('-')
