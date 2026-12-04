@@ -19,14 +19,21 @@ from content_1cor import FIRST_COR
 from content_mark import MARK
 from content_matthew import MATTHEW
 from content_luke import LUKE
+from content_psalms1 import PSALMS
 from content_wisdom import PROVERBS, ECCLESIASTES
 from content_nt_rest import ACTS, SECOND_COR, REVELATION
 from content_hebrews import HEBREWS, FIRST_TIM, SECOND_PETER
 from content_short1 import FIRST_THESS, SECOND_THESS, SECOND_TIM, TITUS, PHILEMON, SECOND_JOHN, THIRD_JOHN, JUDE, RUTH, JONAH
-NOTES = {'John': JOHN, 'Romans': ROMANS, 'Ephesians': EPHESIANS, 'Philippians': PHILIPPIANS, 'James': JAMES, 'Galatians': GALATIANS, 'Colossians': COLOSSIANS, '1 John': FIRST_JOHN, '1 Peter': FIRST_PETER, '1 Corinthians': FIRST_COR, '1 Thessalonians': FIRST_THESS, '2 Thessalonians': SECOND_THESS, '2 Timothy': SECOND_TIM, 'Titus': TITUS, 'Philemon': PHILEMON, '2 John': SECOND_JOHN, '3 John': THIRD_JOHN, 'Jude': JUDE, 'Ruth': RUTH, 'Jonah': JONAH, 'Mark': MARK, 'Hebrews': HEBREWS, '1 Timothy': FIRST_TIM, '2 Peter': SECOND_PETER, 'Matthew': MATTHEW, 'Luke': LUKE, 'Acts': ACTS, '2 Corinthians': SECOND_COR, 'Revelation': REVELATION, 'Proverbs': PROVERBS, 'Ecclesiastes': ECCLESIASTES}
+NOTES = {'John': JOHN, 'Romans': ROMANS, 'Ephesians': EPHESIANS, 'Philippians': PHILIPPIANS, 'James': JAMES, 'Galatians': GALATIANS, 'Colossians': COLOSSIANS, '1 John': FIRST_JOHN, '1 Peter': FIRST_PETER, '1 Corinthians': FIRST_COR, '1 Thessalonians': FIRST_THESS, '2 Thessalonians': SECOND_THESS, '2 Timothy': SECOND_TIM, 'Titus': TITUS, 'Philemon': PHILEMON, '2 John': SECOND_JOHN, '3 John': THIRD_JOHN, 'Jude': JUDE, 'Ruth': RUTH, 'Jonah': JONAH, 'Mark': MARK, 'Hebrews': HEBREWS, '1 Timothy': FIRST_TIM, '2 Peter': SECOND_PETER, 'Matthew': MATTHEW, 'Luke': LUKE, 'Acts': ACTS, '2 Corinthians': SECOND_COR, 'Revelation': REVELATION, 'Proverbs': PROVERBS, 'Ecclesiastes': ECCLESIASTES, 'Psalms': PSALMS}
 
 def slug(book):
     return re.sub(r'[^a-z0-9]+', '-', book.lower()).strip('-')
+
+def cslug(book):
+    return 'psalm' if book == 'Psalms' else slug(book)
+
+def cname(book):
+    return 'Psalm' if book == 'Psalms' else book
 
 def ask(q, book, ch, pos):
     p = {'q': q, 'utm_source': 'seo', 'utm_medium': 'organic', 'utm_campaign': 'chapter', 'utm_content': f'{slug(book)}-{ch}-{pos}'}
@@ -71,7 +78,7 @@ def related(book, n, k=4):
     return same + other
 
 def page(book, n, total, verses, note):
-    s = slug(book)
+    s = cslug(book); bslug = slug(book); book_label = book; book = cname(book)
     url = f"{SITE}/{s}-{n}/"
     title = f"{book} {n}: {note['title']} – Summary, Meaning and KJV Text"
     desc = f"{book} chapter {n} explained: {note['sum'][:120].rsplit(' ',1)[0]}… Read the full KJV text, key verses and ask your own question."
@@ -79,8 +86,8 @@ def page(book, n, total, verses, note):
     keys = ''.join(f'<blockquote>{e(verses[k-1])}<cite>{book} {n}:{k} (KJV)</cite></blockquote>' for k in note['keys'] if 0 < k <= len(verses))
     text = ''.join(f'<p id="v{i}"><sup>{i}</sup>{e(v)}</p>' for i, v in enumerate(verses, 1))
     qs = ''.join(f'<li><a href="{e(ask(q, book, n, i))}">{e(q)}</a></li>' for i, q in enumerate(note['qs'], 1))
-    prev = f'<a href="/{s}-{n-1}/">← {book} {n-1}</a>' if n > 1 else '<span></span>'
-    nxt = f'<a href="/{s}-{n+1}/">{book} {n+1} →</a>' if n < total else '<span></span>'
+    prev = f'<a href="/{s}-{n-1}/">← {book} {n-1}</a>' if (n - 1) in NOTES[book_label] else '<span></span>'
+    nxt = f'<a href="/{s}-{n+1}/">{book} {n+1} →</a>' if (n + 1) in NOTES[book_label] else '<span></span>'
     faq = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": f"What is {book} {n} about?", "acceptedAnswer": {"@type": "Answer", "text": note['sum']}},
         {"@type": "Question", "name": f"What are the key verses in {book} {n}?", "acceptedAnswer": {"@type": "Answer", "text": ' '.join(f"{book} {n}:{k}: {verses[k-1]}" for k in note['keys'][:3])}}]}
@@ -96,7 +103,7 @@ def page(book, n, total, verses, note):
 <script type="application/ld+json">{json.dumps(art)}</script><script type="application/ld+json">{json.dumps(faq)}</script></head><body>
 <header class="site"><div class="wrap"><a class="home" href="/">← BibleAnswers</a><a class="btn sm" href="{e(ask(main_q, book, n, 'top'))}">Ask a question</a></div></header>
 <main class="wrap">
-<p class="sub"><a href="/bible/" style="color:inherit">Bible</a> › <a href="/{s}/" style="color:inherit">{e(book)}</a> › Chapter {n}</p>
+<p class="sub"><a href="/bible/" style="color:inherit">Bible</a> › <a href="/{bslug}/" style="color:inherit">{e(book_label)}</a> › Chapter {n}</p>
 <h1>{e(book)} {n}: {e(note['title'])}</h1>
 <p class="lede">{e(note['sum'])}</p>
 <p><a class="btn" href="{e(ask(main_q, book, n, 'hero'))}">Ask BibleAnswers about {e(book)} {n}</a></p>
@@ -105,7 +112,7 @@ def page(book, n, total, verses, note):
 <h2>Questions people ask about {e(book)} {n}</h2><ul class="qs">{qs}</ul>
 <h2>{e(book)} chapter {n} (KJV)</h2><div class="text">{text}</div>
 <div class="nav">{prev}{nxt}</div>
-<h2>Related chapters</h2><ul class="qs">{''.join(f'<li><a href="/{slug(b)}-{c}/">{e(b)} {c}: {e(t)}</a></li>' for _, b, c, t in related(book, n))}</ul>
+<h2>Related chapters</h2><ul class="qs">{''.join(f'<li><a href="/{cslug(b)}-{c}/">{e(cname(b))} {c}: {e(t)}</a></li>' for _, b, c, t in related(book_label, n))}</ul>
 <div class="cta"><h2 style="margin-top:0">Have a question about {e(book)} {n}?</h2><p>Ask in your own words and get an answer grounded in Scripture.</p><a class="btn" href="{e(ask(main_q, book, n, 'bottom'))}">Ask BibleAnswers</a></div>
 <p class="note">Scripture quoted from the King James Version, which is in the public domain. BibleAnswers does not speak for any single denomination. Read about our <a href="/editorial.html">editorial approach</a>.</p>
 </main>
@@ -116,7 +123,7 @@ def page(book, n, total, verses, note):
 
 def book_index(book, chapters, note_map):
     s = slug(book)
-    items = ''.join(f'<li><a href="/{s}-{n}/"><b>{e(book)} {n}</b> – {e(note_map[n]["title"])}</a></li>' for n in sorted(note_map))
+    items = ''.join(f'<li><a href="/{cslug(book)}-{n}/"><b>{e(cname(book))} {n}</b> – {e(note_map[n]["title"])}</a></li>' for n in sorted(note_map))
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Book of {e(book)}: Chapter Summaries and KJV Text | BibleAnswers</title><meta name="description" content="Every chapter of {e(book)} summarized in plain language, with key verses and the full King James Version text.">
 <link rel="canonical" href="{SITE}/{s}/"><link rel="icon" href="/favicon.png"><style>{CSS}</style></head><body>
@@ -145,10 +152,10 @@ def main():
             if n not in notes:
                 continue
             verses = [re.sub(r'\{[^}]*\}', '', v).strip() for v in verses]
-            d = os.path.join(ROOT, f"{slug(book)}-{n}")
+            d = os.path.join(ROOT, f"{cslug(book)}-{n}")
             os.makedirs(d, exist_ok=True)
             open(os.path.join(d, 'index.html'), 'w').write(page(book, n, len(chs), verses, notes[n]))
-            urls.append(f"{SITE}/{slug(book)}-{n}/")
+            urls.append(f"{SITE}/{cslug(book)}-{n}/")
         d = os.path.join(ROOT, slug(book)); os.makedirs(d, exist_ok=True)
         open(os.path.join(d, 'index.html'), 'w').write(book_index(book, chs, notes))
         urls.append(f"{SITE}/{slug(book)}/")
