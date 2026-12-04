@@ -12,7 +12,8 @@ e = html.escape
 import sys
 sys.path.insert(0, HERE)
 from content_john import JOHN
-NOTES = {'John': JOHN}
+from content_romans import ROMANS
+NOTES = {'John': JOHN, 'Romans': ROMANS}
 
 def slug(book):
     return re.sub(r'[^a-z0-9]+', '-', book.lower()).strip('-')
