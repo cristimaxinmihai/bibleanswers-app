@@ -21,6 +21,8 @@ from content_matthew import MATTHEW
 from content_luke import LUKE
 from content_psalms1 import PSALMS
 from content_genesis1 import GENESIS
+from content_genesis2 import GENESIS2
+GENESIS.update(GENESIS2)
 from content_psalms2 import PSALMS2
 PSALMS.update(PSALMS2)
 from content_psalms3 import PSALMS3
