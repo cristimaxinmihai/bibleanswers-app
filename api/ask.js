@@ -114,8 +114,29 @@ export default async function handler(req, res) {
       return res.status(429).json({ error: 'daily_limit', limit: limit });
     }
   }
+  // Saved answers: a general first question that someone already asked word for word
+  // is answered from the database instead of a new AI call. Personal questions
+  // (with "my", "I am"...) are never saved or served from the cache.
+  const firstQuestion = messages.length === 1 && messages[0] && messages[0].role === 'user' && typeof messages[0].content === 'string'
+    ? messages[0].content : '';
+  const cacheKey = cacheKeyFor(firstQuestion);
+  const cacheHeaders = { apikey: SERVICE_KEY, Authorization: 'Bearer ' + SERVICE_KEY, 'Content-Type': 'application/json' };
+  let cachedText = null;
+  if (cacheKey) {
+    try {
+      const cr = await fetch(SUPABASE_URL + '/rest/v1/answer_cache?question_key=eq.' + encodeURIComponent(cacheKey) + '&select=answer,hits', { headers: cacheHeaders });
+      const rows = cr.ok ? await cr.json() : [];
+      if (Array.isArray(rows) && rows[0] && rows[0].answer) {
+        cachedText = rows[0].answer;
+        fetch(SUPABASE_URL + '/rest/v1/answer_cache?question_key=eq.' + encodeURIComponent(cacheKey), {
+          method: 'PATCH', headers: { ...cacheHeaders, Prefer: 'return=minimal' }, body: JSON.stringify({ hits: (rows[0].hits || 0) + 1 })
+        }).catch(() => {});
+      }
+    } catch (e) { /* no cache table yet: ask the AI as before */ }
+  }
+
   try {
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
+    const response = cachedText !== null ? null : await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -131,13 +152,26 @@ export default async function handler(req, res) {
       }),
     });
 
-    const data = await response.json();
+    let text = cachedText;
+    if (text === null) {
+      const data = await response.json();
 
-    if (!response.ok) {
-      return res.status(response.status).json({ error: data });
+      if (!response.ok) {
+        return res.status(response.status).json({ error: data });
+      }
+
+      text = data.content?.map((b) => (b.type === 'text' ? b.text : '')).join('\n') || '';
+
+      if (cacheKey && text && !/988/.test(text)) {
+        try {
+          await fetch(SUPABASE_URL + '/rest/v1/answer_cache', {
+            method: 'POST',
+            headers: { ...cacheHeaders, Prefer: 'resolution=ignore-duplicates,return=minimal' },
+            body: JSON.stringify({ question_key: cacheKey, question: firstQuestion.trim().slice(0, 200), answer: text })
+          });
+        } catch (e) { /* caching is best effort */ }
+      }
     }
-
-    const text = data.content?.map((b) => (b.type === 'text' ? b.text : '')).join('\n') || '';
 
     if (isAnon) {
       await fetch(SUPABASE_URL + '/rest/v1/anon_usage', {
@@ -167,3 +201,14 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: err.message });
   }
 }
+
+// A question is cached only when it is short, general and in English.
+function cacheKeyFor(q) {
+  if (!q) return null;
+  const t = q.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9: ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (t.length < 8 || t.length > 100) return null;
+  if (/\b(i|im|ive|me|my|mine|myself|we|our|us)\b/.test(t)) return null;
+  if (!/^(what|who|why|how|is|are|was|does|do|did|can|where|when|which|verse|verses|prayer)\b/.test(t)) return null;
+  return t;
+}
+

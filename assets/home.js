@@ -26,6 +26,7 @@
     }
     function save(key, value) {
         try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+        if (window.abaSyncSoon && /^aba(Streak|Plan-|PrayerJournal|Log|Quiz-)/.test(key)) window.abaSyncSoon();
     }
     function esc(s) {
         return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -94,15 +95,26 @@
         return s;
     }
     var MILESTONES = { 3: 'Three days in a row. Keep going!', 7: 'A whole week with God’s Word. Well done!', 14: 'Two weeks strong!', 30: 'Thirty days! What a faithful month.', 100: 'One hundred days. Praise God!' };
-    function markActive() {
+    function logActivity(kind) {
+        var log = load('abaLog', {});
+        var today = dayKey();
+        log[today] = log[today] || {};
+        log[today][kind] = (log[today][kind] || 0) + 1;
+        // Keep about two months.
+        Object.keys(log).forEach(function (d) { if (daysBetween(d, today) > 62) delete log[d]; });
+        save('abaLog', log);
+    }
+    function markActive(kind) {
+        logActivity(kind || 'visit');
         var s = getStreak();
         var today = dayKey();
-        if (s.last === today) return;
+        if (s.last === today) { if (window.renderWeek) renderWeek(); return; }
         s.count = s.last && daysBetween(s.last, today) === 1 ? s.count + 1 : 1;
         s.last = today;
         s.best = Math.max(s.best || 0, s.count);
         save(STREAK_KEY, s);
         renderGreeting();
+        if (window.renderWeek) renderWeek();
         if (MILESTONES[s.count]) {
             var chip = $('streakChip');
             if (chip) {
@@ -195,7 +207,7 @@
         return new Promise(function (resolve) { c.toBlob(resolve, 'image/png'); });
     }
     async function shareVerseImage() {
-        markActive();
+        markActive('verse');
         var btn = $('shareVerseBtn');
         if (btn) btn.disabled = true;
         try {
@@ -244,7 +256,7 @@
             $('moodRef').textContent = m.ref + ' (KJV)';
             $('moodResult').hidden = false;
             $('moodAskBtn').dataset.q = 'I feel ' + b.textContent.replace(/^[^A-Za-z]+/, '').toLowerCase() + '. What does the Bible say to me?';
-            markActive();
+            markActive('mood');
             if (window.gtag) gtag('event', 'mood_pick', { mood: m.key });
         });
         $('moodAskBtn').addEventListener('click', function () {
@@ -425,7 +437,7 @@
                     if ((pk === key || pk === rev) && found.indexOf(p.word) === -1) {
                         found.push(p.word);
                         save(progressKey, found);
-                        markActive();
+                        markActive('puzzle');
                         if (found.length === puzzle.placed.length && window.gtag) gtag('event', 'puzzle_complete');
                     }
                 });
@@ -506,7 +518,7 @@
         btn.onclick = function () {
             if (state.done.indexOf(todayIdx) === -1) state.done.push(todayIdx);
             save('abaPlan-' + planId, state);
-            markActive();
+            markActive('plan');
             if (window.gtag) gtag('event', 'plan_day_read', { plan: planId, day: todayIdx + 1 });
             renderPlan();
         };
@@ -561,7 +573,7 @@
             save(PJ_KEY, list);
             input.value = '';
             pjView = 'open';
-            markActive();
+            markActive('journal');
             renderJournal();
         });
         $('pjTabOpen').onclick = function () { pjView = 'open'; renderJournal(); };
@@ -578,7 +590,7 @@
                 list.forEach(function (p) {
                     if (p.id === id) p.answeredAt = b.dataset.act === 'answer' ? new Date().toISOString() : null;
                 });
-                if (b.dataset.act === 'answer') { markActive(); pjView = 'answered'; }
+                if (b.dataset.act === 'answer') { markActive('answered'); pjView = 'answered'; }
             }
             save(PJ_KEY, list);
             renderJournal();
@@ -617,6 +629,301 @@
         if (IN_APP) { var n = $('supportNote'); if (n) n.hidden = true; }
     }
 
+
+    // =========================================================
+    // DAILY BIBLE QUIZ (3 questions a day, same for everyone)
+    // =========================================================
+    var QUIZ = [
+        ['Who built the ark?', ['Noah', 'Moses', 'Abraham'], 0, 'Genesis 6:14'],
+        ['How many days and nights did it rain during the flood?', ['Seven', 'Forty', 'Twelve'], 1, 'Genesis 7:12'],
+        ['Who was swallowed by a great fish?', ['Elijah', 'Jonah', 'Peter'], 1, 'Jonah 1:17'],
+        ['In which town was Jesus born?', ['Nazareth', 'Jerusalem', 'Bethlehem'], 2, 'Luke 2:4-7'],
+        ['What is the first book of the Bible?', ['Genesis', 'Exodus', 'Matthew'], 0, 'Genesis 1:1'],
+        ['Who led Israel out of Egypt?', ['Joshua', 'Moses', 'David'], 1, 'Exodus 3:10'],
+        ['How many apostles did Jesus choose?', ['Seven', 'Ten', 'Twelve'], 2, 'Luke 6:13'],
+        ['Who defeated Goliath?', ['Saul', 'David', 'Samson'], 1, '1 Samuel 17:50'],
+        ['What did God create on the first day?', ['Light', 'The animals', 'The sea'], 0, 'Genesis 1:3-5'],
+        ['Who was thrown into the den of lions?', ['Daniel', 'Joseph', 'Jeremiah'], 0, 'Daniel 6:16'],
+        ['Which disciple denied Jesus three times?', ['John', 'Thomas', 'Peter'], 2, 'Luke 22:61'],
+        ['What is the last book of the Bible?', ['Jude', 'Revelation', 'Acts'], 1, 'Revelation 22:21'],
+        ['In which river was Jesus baptized?', ['The Jordan', 'The Nile', 'The Euphrates'], 0, 'Mark 1:9'],
+        ['Who was Ruth’s mother-in-law?', ['Naomi', 'Sarah', 'Hannah'], 0, 'Ruth 1:4'],
+        ['What was Paul called before his conversion?', ['Simon', 'Saul', 'Silas'], 1, 'Acts 13:9'],
+        ['Who was the first king of Israel?', ['David', 'Solomon', 'Saul'], 2, '1 Samuel 10:1'],
+        ['What did Jesus turn water into at Cana?', ['Wine', 'Oil', 'Milk'], 0, 'John 2:9'],
+        ['On which mountain did Moses receive the Ten Commandments?', ['Mount Sinai', 'Mount Carmel', 'Mount Zion'], 0, 'Exodus 19:20'],
+        ['Who wrote many of the Psalms?', ['Solomon', 'David', 'Isaiah'], 1, 'Psalm 23 (title)'],
+        ['Which king asked God for wisdom?', ['Solomon', 'Hezekiah', 'Josiah'], 0, '1 Kings 3:9'],
+        ['Who was Abraham’s wife?', ['Rebekah', 'Rachel', 'Sarah'], 2, 'Genesis 17:15'],
+        ['How many books are in the Protestant Bible?', ['66', '73', '39'], 0, 'Old Testament 39 + New Testament 27'],
+        ['Who was sold into Egypt by his brothers?', ['Benjamin', 'Joseph', 'Judah'], 1, 'Genesis 37:28'],
+        ['Which sea did the Israelites cross on dry ground?', ['The Dead Sea', 'The Red Sea', 'The Sea of Galilee'], 1, 'Exodus 14:21-22']
+    ];
+    function renderQuiz() {
+        var host = $('quizBody');
+        if (!host) return;
+        var start = (dayOfYear() * 3) % QUIZ.length;
+        var items = [0, 1, 2].map(function (k) { return QUIZ[(start + k) % QUIZ.length]; });
+        var key = 'abaQuiz-' + dayKey();
+        var answers = load(key, {});
+        host.innerHTML = items.map(function (q, i) {
+            var picked = answers[i];
+            return '<div class="quiz-q"><p class="quiz-text">' + (i + 1) + '. ' + esc(q[0]) + '</p><div class="quiz-opts">' +
+                q[1].map(function (o, j) {
+                    var cls = 'quiz-opt';
+                    if (picked !== undefined) { if (j === q[2]) cls += ' right'; else if (j === picked) cls += ' wrong'; }
+                    return '<button type="button" class="' + cls + '" data-q="' + i + '" data-o="' + j + '"' + (picked !== undefined ? ' disabled' : '') + '>' + esc(o) + '</button>';
+                }).join('') + '</div>' +
+                (picked !== undefined ? '<p class="quiz-ref">' + (picked === q[2] ? '✓ Right! ' : 'The answer is ' + esc(q[1][q[2]]) + '. ') + esc(q[3]) + '</p>' : '') +
+                '</div>';
+        }).join('');
+        var done = Object.keys(answers).length;
+        var score = items.filter(function (q, i) { return answers[i] === q[2]; }).length;
+        $('quizStatus').textContent = done === 3 ? 'You got ' + score + ' of 3 today. New questions tomorrow!' : '';
+        host.onclick = function (e) {
+            var b = e.target.closest('.quiz-opt');
+            if (!b || b.disabled) return;
+            answers[b.dataset.q] = Number(b.dataset.o);
+            save(key, answers);
+            markActive('quiz');
+            renderQuiz();
+        };
+    }
+
+    // =========================================================
+    // YOUR WEEK + BADGES
+    // =========================================================
+    function earnedBadges() {
+        var s = getStreak();
+        var log = load('abaLog', {});
+        var totals = {};
+        Object.keys(log).forEach(function (d) { Object.keys(log[d]).forEach(function (k) { totals[k] = (totals[k] || 0) + log[d][k]; }); });
+        var answered = load(PJ_KEY, []).filter(function (p) { return p.answeredAt; }).length;
+        var best = s.best || 0;
+        var list = [
+            [best >= 3, '🔥', '3-day streak'],
+            [best >= 7, '🌟', '7-day streak'],
+            [best >= 30, '👑', '30-day streak'],
+            [(totals.question || 0) >= 10, '💬', '10 questions'],
+            [(totals.plan || 0) >= 7, '📖', '7 readings'],
+            [(totals.quiz || 0) >= 9, '🏆', 'Quiz regular'],
+            [answered >= 1, '🙌', 'Answered prayer']
+        ];
+        return list.filter(function (b) { return b[0]; });
+    }
+    function renderWeek() {
+        var card = $('weekCard');
+        if (!card) return;
+        var log = load('abaLog', {});
+        var today = dayKey();
+        var days = 0, t = {};
+        Object.keys(log).forEach(function (d) {
+            if (daysBetween(d, today) <= 6) {
+                days++;
+                Object.keys(log[d]).forEach(function (k) { t[k] = (t[k] || 0) + log[d][k]; });
+            }
+        });
+        if (!days) { card.hidden = true; return; }
+        card.hidden = false;
+        var parts = [];
+        if (t.question) parts.push(t.question + ' question' + (t.question > 1 ? 's' : '') + ' asked');
+        if (t.plan) parts.push(t.plan + ' reading' + (t.plan > 1 ? 's' : ''));
+        if (t.prayer) parts.push(t.prayer + ' prayer' + (t.prayer > 1 ? 's' : '') + ' prayed');
+        if (t.puzzle) parts.push(t.puzzle + ' puzzle word' + (t.puzzle > 1 ? 's' : '') + ' found');
+        if (t.quiz) parts.push(t.quiz + ' quiz answer' + (t.quiz > 1 ? 's' : ''));
+        $('weekText').textContent = 'This week you showed up on ' + days + ' of 7 days' + (parts.length ? ': ' + parts.join(', ') + '.' : '.') +
+            ' Your streak is ' + getStreak().count + (getStreak().count === 1 ? ' day.' : ' days.');
+        var badges = earnedBadges();
+        $('weekBadges').innerHTML = badges.length
+            ? badges.map(function (b) { return '<span class="badge">' + b[1] + ' ' + b[2] + '</span>'; }).join('')
+            : '<span class="badge muted">🌱 Your first badge comes at a 3-day streak</span>';
+    }
+    window.renderWeek = renderWeek;
+
+    // =========================================================
+    // DAILY DEVOTIONAL (same for everyone, written once a day)
+    // =========================================================
+    function loadDevotional() {
+        var card = $('devoCard');
+        if (!card) return;
+        fetch('https://askbibleanswers.com/api/devotional').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+            var v = d && d.devotional;
+            if (!v) return;
+            $('devoTitle').textContent = v.title;
+            $('devoVerse').textContent = '“' + v.verse_text + '”';
+            $('devoRef').textContent = v.verse_ref + ' (KJV)';
+            $('devoBody').textContent = v.body;
+            $('devoQuestion').textContent = v.question;
+            card.hidden = false;
+        }).catch(function () {});
+        $('devoReadBtn').onclick = function () { markActive('read'); this.textContent = '✓ Read today'; this.disabled = true; };
+    }
+
+    // =========================================================
+    // PRAYER WALL
+    // =========================================================
+    var WALL_API = 'https://askbibleanswers.com/api/prayer-wall';
+    function wallClientId() {
+        try { return localStorage.getItem('baClientId') || ''; } catch (e) { return ''; }
+    }
+    async function authToken() {
+        try { var r = await sb.auth.getSession(); return r.data.session ? r.data.session.access_token : null; } catch (e) { return null; }
+    }
+    function timeAgo(iso) {
+        var m = Math.max(1, Math.round((Date.now() - new Date(iso)) / 60000));
+        if (m < 60) return m + ' min ago';
+        var h = Math.round(m / 60); if (h < 24) return h + ' h ago';
+        var d = Math.round(h / 24); return d + (d === 1 ? ' day ago' : ' days ago');
+    }
+    function renderWall(list) {
+        var prayed = load('abaWallPrayed', []);
+        $('wallList').innerHTML = list.length ? list.map(function (r) {
+            var did = prayed.indexOf(r.id) !== -1;
+            return '<li class="wall-item" data-id="' + r.id + '"><p class="wall-body">' + esc(r.body) + '</p>' +
+                '<div class="wall-meta"><span>' + esc(r.display_name) + ' · ' + timeAgo(r.created_at) + '</span>' +
+                '<button type="button" class="wall-pray' + (did ? ' done' : '') + '" data-act="prayed"' + (did ? ' disabled' : '') + '>🙏 ' + (did ? 'Prayed' : 'I prayed') + ' · ' + r.prayed_count + '</button>' +
+                '<button type="button" class="wall-report" data-act="report">Report</button></div></li>';
+        }).join('') : '<li class="pj-empty">Be the first to share a prayer request.</li>';
+    }
+    function loadWall() {
+        var card = $('wallCard');
+        if (!card) return;
+        fetch(WALL_API).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+            if (!d) return;
+            card.hidden = false;
+            renderWall(d.requests || []);
+        }).catch(function () {});
+        $('wallList').addEventListener('click', async function (e) {
+            var b = e.target.closest('button[data-act]');
+            if (!b) return;
+            var id = b.closest('.wall-item').dataset.id;
+            if (b.dataset.act === 'report' && !confirm('Report this request as inappropriate? It will be reviewed and hidden.')) return;
+            b.disabled = true;
+            var t = await authToken();
+            var r = await fetch(WALL_API, {
+                method: 'POST',
+                headers: Object.assign({ 'Content-Type': 'application/json' }, t ? { Authorization: 'Bearer ' + t } : {}),
+                body: JSON.stringify({ action: b.dataset.act, id: id, clientId: wallClientId() })
+            }).then(function (x) { return x.json(); }).catch(function () { return null; });
+            if (b.dataset.act === 'prayed' && r && r.ok) {
+                var prayed = load('abaWallPrayed', []); prayed.push(id); save('abaWallPrayed', prayed.slice(-300));
+                b.classList.add('done'); b.textContent = '🙏 Prayed · ' + r.prayed_count;
+                markActive('prayer');
+            } else if (b.dataset.act === 'report') {
+                b.textContent = 'Reported';
+            }
+        });
+        $('wallForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            var msg = $('wallMsg');
+            var text = $('wallInput').value.trim();
+            if (text.length < 5) { msg.textContent = 'Please write a few words.'; return; }
+            var t = await authToken();
+            if (!t) {
+                if (typeof openAuthModal === 'function') { openAuthModal('signup'); setAuthMessage('Create a free account to share a prayer request.', 'success'); }
+                return;
+            }
+            var btn = $('wallSubmit'); btn.disabled = true;
+            var r = await fetch(WALL_API, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
+                body: JSON.stringify({ action: 'post', body: text, anonymous: $('wallAnon').checked })
+            }).then(function (x) { return x.json(); }).catch(function () { return { error: 'network' }; });
+            btn.disabled = false;
+            if (r.crisis) {
+                msg.innerHTML = 'We did not post this, because it sounds like you may be in danger. Please call or text <a href="tel:988"><strong>988</strong></a> (Suicide & Crisis Lifeline, US) now, or your local emergency number. You matter, and you do not have to carry this alone.';
+                return;
+            }
+            if (r.request) {
+                $('wallInput').value = '';
+                msg.textContent = 'Shared. People will be praying with you.';
+                markActive('journal');
+                fetch(WALL_API).then(function (x) { return x.json(); }).then(function (d) { renderWall(d.requests || []); });
+                return;
+            }
+            msg.textContent = r.error === 'limit' ? 'You can share up to 3 requests a day.'
+                : r.error === 'not_allowed' ? 'Please leave out links, phone numbers and inappropriate words.'
+                : 'Something went wrong. Please try again.';
+        });
+    }
+
+    // =========================================================
+    // ACCOUNT SYNC: streak, plans, journal, quiz, activity follow the account
+    // =========================================================
+    var SYNC_RE = /^aba(Streak|Plan-|PrayerJournal|Log|Quiz-)/;
+    var syncTimer = null, syncReady = false, syncUser = null;
+    function localSnapshot() {
+        var out = {};
+        try {
+            for (var i = 0; i < localStorage.length; i++) {
+                var k = localStorage.key(i);
+                if (SYNC_RE.test(k)) out[k] = JSON.parse(localStorage.getItem(k));
+            }
+        } catch (e) {}
+        return out;
+    }
+    function mergeInto(local, remote) {
+        Object.keys(remote || {}).forEach(function (k) {
+            var r = remote[k], l = local[k];
+            if (l === undefined) { local[k] = r; return; }
+            if (k === 'abaStreak') {
+                local[k] = (r.last || '') > (l.last || '') || ((r.last === l.last) && r.count > l.count) ? r : l;
+                local[k].best = Math.max(r.best || 0, l.best || 0);
+            } else if (k === 'abaPrayerJournal') {
+                var byId = {};
+                l.concat(r).forEach(function (p) {
+                    var cur = byId[p.id];
+                    if (!cur || (p.answeredAt && !cur.answeredAt)) byId[p.id] = p;
+                });
+                local[k] = Object.keys(byId).map(function (id) { return byId[id]; }).sort(function (a, b) { return a.createdAt < b.createdAt ? -1 : 1; });
+            } else if (k.indexOf('abaPlan-') === 0) {
+                var done = (l.done || []).concat(r.done || []).filter(function (x, i, a) { return a.indexOf(x) === i; });
+                local[k] = { done: done, started: (l.started < r.started ? l.started : r.started) };
+            } else if (k === 'abaLog') {
+                Object.keys(r).forEach(function (d) {
+                    l[d] = l[d] || {};
+                    Object.keys(r[d]).forEach(function (kind) { l[d][kind] = Math.max(l[d][kind] || 0, r[d][kind]); });
+                });
+            } else if (k.indexOf('abaQuiz-') === 0) {
+                local[k] = Object.assign({}, r, l);
+            }
+        });
+        return local;
+    }
+    async function pushSync() {
+        if (!syncReady || !syncUser) return;
+        try {
+            await sb.from('user_progress').upsert({ user_id: syncUser, data: localSnapshot(), updated_at: new Date().toISOString() });
+        } catch (e) {}
+    }
+    window.abaSyncSoon = function () {
+        if (!syncReady) return;
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(pushSync, 1500);
+    };
+    async function pullSync(user) {
+        syncReady = false; syncUser = user ? user.id : null;
+        updateJournalNote();
+        if (!user) return;
+        try {
+            var r = await sb.from('user_progress').select('data').eq('user_id', user.id).maybeSingle();
+            if (r.error) return; // table not created yet: stay local
+            var merged = mergeInto(localSnapshot(), r.data ? r.data.data : {});
+            Object.keys(merged).forEach(function (k) { try { localStorage.setItem(k, JSON.stringify(merged[k])); } catch (e) {} });
+            syncReady = true;
+            updateJournalNote();
+            pushSync();
+            renderGreeting(); renderPlan(); renderJournal(); renderQuiz(); renderWeek();
+        } catch (e) {}
+    }
+    function updateJournalNote() {
+        var n = $('pjNote');
+        if (!n) return;
+        n.textContent = syncReady
+            ? '🔒 Private: saved to your account, so it follows you on every device. Only you can see it.'
+            : '🔒 Private: saved only on this device. Sign in to keep it on all your devices.';
+    }
+
     // =========================================================
     // INIT
     // =========================================================
@@ -629,13 +936,18 @@
         renderPlan();
         setupJournal();
         setupSupport();
+        renderQuiz();
+        renderWeek();
+        loadDevotional();
+        loadWall();
+        updateJournalNote();
         $('shareVerseBtn') && $('shareVerseBtn').addEventListener('click', shareVerseImage);
         $('askVerseBtn') && $('askVerseBtn').addEventListener('click', function () {
-            markActive();
+            markActive('verse');
             askInChat('What does ' + todayVerse[0] + ' mean for my life today?');
         });
         $('prayedBtn') && $('prayedBtn').addEventListener('click', function () {
-            markActive();
+            markActive('prayer');
             this.textContent = '✓ Amen';
             this.disabled = true;
         });
@@ -646,7 +958,18 @@
         if (msgs && window.MutationObserver) new MutationObserver(syncChatChrome).observe(msgs, { childList: true });
         syncChatChrome();
         // The greeting can use a first name once the account loads.
-        try { sb.auth.onAuthStateChange(function () { setTimeout(renderGreeting, 0); }); } catch (e) {}
+        try {
+            var lastSyncUser;
+            var onAuth = function (session) {
+                setTimeout(renderGreeting, 0);
+                var u = session ? session.user : null;
+                if ((u && u.id) === lastSyncUser) return;
+                lastSyncUser = u && u.id;
+                pullSync(u);
+            };
+            sb.auth.onAuthStateChange(function (_e, session) { onAuth(session); });
+            sb.auth.getSession().then(function (r) { onAuth(r.data.session); });
+        } catch (e) {}
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
