@@ -15,7 +15,7 @@
     var WORDSEARCH_APP_URL = 'https://apps.apple.com/us/app/bible-word-search-daily-verse/id6841104865';
     // Stripe Payment Link for "Support AskBibleAnswers" (customer chooses amount).
     // Leave empty to hide the button.
-    var SUPPORT_URL = '';
+    var SUPPORT_URL = 'https://buy.stripe.com/14A5kE096dKo6DNdBM7Re00';
 
     var IN_APP = !!window.Capacitor;
     var $ = function (id) { return document.getElementById(id); };
@@ -661,8 +661,9 @@
     function setupSupport() {
         var btn = $('supportBtn');
         if (!btn) return;
-        if (SUPPORT_URL && !IN_APP) { btn.href = SUPPORT_URL; btn.hidden = false; }
-        else { btn.hidden = true; }
+        document.querySelectorAll('.support-link').forEach(function (a) {
+            if (SUPPORT_URL && !IN_APP) { a.href = SUPPORT_URL; a.hidden = false; } else { a.hidden = true; }
+        });
         if (IN_APP) { var n = $('supportNote'); if (n) n.hidden = true; }
     }
 
