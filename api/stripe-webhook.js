@@ -73,13 +73,14 @@ async function saveGrants(session) {
     const v = f && f.text && f.text.value ? String(f.text.value).trim().toLowerCase() : '';
     if (EMAIL_RE.test(v)) emails.push(v);
   });
-  if (!emails.length) return;
   const items = await stripeGet('checkout/sessions/' + session.id + '/line_items');
   const name = items && items.data && items.data[0] ? String(items.data[0].description || '') : '';
   const isFamily = /family/i.test(name);
   if (!isFamily && !/gift/i.test(name)) return;
   const buyer = session.customer_details && session.customer_details.email ? session.customer_details.email.trim().toLowerCase() : null;
-  if (isFamily && buyer) emails.push(buyer);
+  // The family buyer always counts as one of the 4 people, even if no other emails were filled in.
+  if (isFamily && buyer && EMAIL_RE.test(buyer)) emails.unshift(buyer);
+  if (!emails.length) return;
   const unique = emails.filter((e, i) => emails.indexOf(e) === i).slice(0, isFamily ? 4 : 1);
   const expires = new Date(Date.now() + 366 * 86400000).toISOString();
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
