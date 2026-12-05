@@ -12,7 +12,7 @@
     // ---- Settings you can change ----
     // App Store link of "Bible Word Search: Daily Verse". Paste the real link here
     // (App Store Connect -> the app -> App Information -> View on App Store).
-    var WORDSEARCH_APP_URL = 'https://apps.apple.com/us/search?term=Bible%20Word%20Search%20Daily%20Verse';
+    var WORDSEARCH_APP_URL = 'https://apps.apple.com/us/app/bible-word-search-daily-verse/id6841104865';
     // Stripe Payment Link for "Support AskBibleAnswers" (customer chooses amount).
     // Leave empty to hide the button.
     var SUPPORT_URL = '';
