@@ -760,6 +760,7 @@
                 Object.keys(log[d]).forEach(function (k) { t[k] = (t[k] || 0) + log[d][k]; });
             }
         });
+        if (typeof renderJourney === 'function') renderJourney();
         if (!days) { card.hidden = true; return; }
         card.hidden = false;
         var parts = [];
@@ -776,6 +777,65 @@
             : '<span class="badge muted">🌱 Your first badge comes at a 3-day streak</span>';
     }
     window.renderWeek = renderWeek;
+
+    // =========================================================
+    // TODAY'S JOURNEY: four small steps, checked off as you go
+    // =========================================================
+    var JOURNEY = [
+        { key: 'verse', icon: '\uD83D\uDCD6', name: 'Read', kinds: ['verse', 'read', 'plan'], target: 'todayVerseCard' },
+        { key: 'pray', icon: '\uD83D\uDE4F', name: 'Pray', kinds: ['prayer', 'journal', 'answered'], target: 'todayPrayerTitle' },
+        { key: 'puzzle', icon: '\uD83E\uDDE9', name: 'Puzzle', kinds: ['puzzle'], target: 'wsCard' },
+        { key: 'quiz', icon: '\uD83E\uDDE0', name: 'Quiz', kinds: ['quiz'], target: 'quizCard' }
+    ];
+    function renderJourney() {
+        var host = $('journeySteps');
+        if (!host) return;
+        var today = load('abaLog', {})[dayKey()] || {};
+        var done = 0;
+        host.innerHTML = JOURNEY.map(function (st) {
+            var ok = st.kinds.some(function (k) { return today[k]; });
+            if (ok) done++;
+            return '<button type="button" class="journey-step' + (ok ? ' done' : '') + '" data-target="' + st.target + '">' +
+                '<span class="j-icon">' + (ok ? '\u2713' : st.icon) + '</span><span class="j-name">' + st.name + '</span></button>';
+        }).join('');
+        $('journeyCount').textContent = done + ' of ' + JOURNEY.length;
+        var j = $('journey');
+        var msg = j.querySelector('.journey-done');
+        if (done === JOURNEY.length && !msg) {
+            msg = document.createElement('p'); msg.className = 'journey-done';
+            msg.textContent = '\u2728 Well done! You walked with God today. See you tomorrow.';
+            j.appendChild(msg);
+        } else if (done < JOURNEY.length && msg) { msg.remove(); }
+    }
+    function setupJourney() {
+        var host = $('journeySteps');
+        if (!host) return;
+        host.addEventListener('click', function (e) {
+            var b = e.target.closest('.journey-step');
+            if (!b) return;
+            var t = $(b.dataset.target);
+            var card = t && (t.closest('.today-card') || t);
+            if (!card) return;
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.classList.remove('pulse'); void card.offsetWidth; card.classList.add('pulse');
+        });
+        renderJourney();
+    }
+
+    // Cards fade in gently as they scroll into view.
+    function setupReveal() {
+        if (!('IntersectionObserver' in window)) return;
+        var els = document.querySelectorAll('.today-card, .warm-card, .topic-card, .journey');
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+        }, { rootMargin: '0px 0px -40px 0px' });
+        els.forEach(function (el) {
+            var r = el.getBoundingClientRect();
+            if (r.top < window.innerHeight) return; // already on screen: no animation
+            el.classList.add('reveal');
+            io.observe(el);
+        });
+    }
 
     // =========================================================
     // DAILY DEVOTIONAL (same for everyone, written once a day)
@@ -999,6 +1059,8 @@
         renderQuiz();
         renderWeek();
         setupStreakChip();
+        setupJourney();
+        setupReveal();
         loadDevotional();
         loadWall();
         updateJournalNote();

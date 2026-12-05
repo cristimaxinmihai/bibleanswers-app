@@ -359,8 +359,60 @@ footer { background: var(--wash) !important; border-top-color: var(--border-colo
 }
 .card-photo::after { content: ''; position: absolute; inset: 0; border-radius: inherit;
     background: linear-gradient(to bottom, rgba(0,0,0,0) 45%, var(--card-bg) 100%); }
-.photo-verse { background-image: url("https://images.unsplash.com/photo-1784657851006-d7658da58cb5?w=900&q=70&auto=format&fit=crop"); }
+.photo-verse { background-image: url("https://images.unsplash.com/photo-1764800158262-7b159d50437a?w=900&q=70&auto=format&fit=crop"); background-position: center 35%; }
 .photo-devo { background-image: url("https://images.unsplash.com/photo-1758637689126-2598f5b17ceb?w=900&q=70&auto=format&fit=crop"); background-position: center 40%; }
 .photo-credit { display: block; font-size: 11px; color: var(--text-secondary); text-align: right; margin: -10px 0 8px; opacity: .8; }
 .photo-credit a { color: inherit; }
 @media (max-width: 700px) { .card-photo { margin: -20px -20px 14px; height: 130px; } }
+
+
+/* ---------- Glorify-level hero: full-width photo, big serif headline ---------- */
+.photo-hero {
+    position: relative;
+    background:
+        linear-gradient(180deg, rgba(20, 14, 6, .35) 0%, rgba(20, 14, 6, .15) 40%, rgba(20, 14, 6, .55) 100%),
+        url("https://images.unsplash.com/photo-1784657851006-d7658da58cb5?w=1600&q=70&auto=format&fit=crop") center 60% / cover no-repeat,
+        #c9a36a;
+    padding: 46px 20px 40px !important;
+    margin-bottom: 26px !important;
+}
+.photo-hero .greeting { color: rgba(255, 255, 255, .92); text-shadow: 0 1px 8px rgba(0,0,0,.35); font-size: 19px; }
+.photo-hero .greeting strong { color: #fff; }
+.photo-hero .hero-title { color: #fff !important; font-size: 46px !important; line-height: 1.08; letter-spacing: -1px !important; text-shadow: 0 2px 18px rgba(0,0,0,.35); margin: 6px 0 12px; }
+.photo-hero .hero-subtitle { color: rgba(255, 255, 255, .95) !important; font-size: 17px; text-shadow: 0 1px 10px rgba(0,0,0,.4); margin-bottom: 8px; }
+.photo-hero .streak-chip { background: rgba(255, 255, 255, .92); color: #1f1a14; border-color: transparent; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.photo-hero .streak-chip .streak-sub, .photo-hero .streak-chip::after { color: #6b6257; }
+.hero-credit { display: block; font-size: 10.5px; color: rgba(255,255,255,.75); margin-top: 18px; }
+.hero-credit a { color: inherit; }
+@media (max-width: 700px) {
+    .photo-hero { padding: 34px 16px 30px !important; }
+    .photo-hero .hero-title { font-size: 38px !important; }
+}
+
+/* ---------- Today's Journey ---------- */
+.journey {
+    background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px;
+    padding: 16px 16px 14px; margin: 0 0 40px; box-shadow: var(--shadow); text-align: left;
+}
+.journey-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+.journey-title { font-family: var(--serif); font-weight: 600; font-size: 19px; }
+.journey-count { font-size: 13px; color: var(--text-secondary); font-weight: 600; }
+.journey-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.journey-step {
+    display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
+    background: var(--wash); border: 1.5px solid var(--border-color); border-radius: 16px;
+    padding: 12px 6px 10px; cursor: pointer; font-family: inherit; color: var(--text-primary);
+    transition: transform .15s, border-color .15s;
+}
+.journey-step:hover { transform: translateY(-2px); border-color: var(--gold); }
+.journey-step .j-icon { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; background: var(--card-bg); border: 1px solid var(--border-color); }
+.journey-step .j-name { font-size: 13px; font-weight: 600; }
+.journey-step.done { background: var(--gold-soft); border-color: var(--gold); }
+.journey-step.done .j-icon { background: var(--gold); border-color: var(--gold); color: #fff; font-size: 18px; }
+.journey-done { margin: 12px 0 0; font-size: 14px; color: var(--gold); font-weight: 600; text-align: center; }
+
+/* ---------- Gentle reveal on scroll ---------- */
+@media (prefers-reduced-motion: no-preference) {
+    .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+}

@@ -532,12 +532,13 @@ body {
         </div>
     </div>
 
-    <div class="warm-hero">
+    <div class="warm-hero photo-hero" role="img" aria-label="Sunrise over misty hills">
         <div class="main-container" style="margin-bottom:0;">
             <p class="greeting" id="greeting">Welcome</p>
             <div class="streak-chip" id="streakChip">🌱 Start your streak</div>
             <h1 class="hero-title">Grow Your Faith Daily</h1>
             <p class="hero-subtitle">Find peace, answers, and support through God's Word.</p>
+            <span class="hero-credit">Photo: <a href="https://unsplash.com/photos/sunrise-over-foggy-forest-hills-with-golden-light-XeFFn5cX2oA" target="_blank" rel="noopener">Zetong Li / Unsplash</a></span>
         </div>
     </div>
     <div class="main-container">
@@ -616,6 +617,12 @@ body {
             <a class="support-btn" id="supportBtn" href="#" target="_blank" rel="noopener" hidden>💛 Support AskBibleAnswers</a>
         </div>
 
+        <!-- Today's Journey: a short guided path through the day -->
+        <div class="journey" id="journey">
+            <div class="journey-head"><span class="journey-title">Today’s Journey</span><span class="journey-count" id="journeyCount"></span></div>
+            <div class="journey-steps" id="journeySteps"></div>
+        </div>
+
         <!-- What's on your heart today? (free, no account) -->
         <div class="warm-card" id="moodCard">
             <div class="card-label">💛 For you, right now</div>
@@ -636,8 +643,8 @@ body {
         <div class="section-title">Today</div>
         <div class="today-grid">
             <div class="today-card wide" id="todayVerseCard">
-                <div class="card-photo photo-verse" role="img" aria-label="Sunrise over misty hills"></div>
-                <span class="photo-credit">Photo: <a href="https://unsplash.com/photos/sunrise-over-foggy-forest-hills-with-golden-light-XeFFn5cX2oA" target="_blank" rel="noopener">Zetong Li / Unsplash</a></span>
+                <div class="card-photo photo-verse" role="img" aria-label="Sunrise over a misty forest and field"></div>
+                <span class="photo-credit">Photo: <a href="https://unsplash.com/photos/sunrise-over-a-misty-forest-and-field-dVjhUni3PXA" target="_blank" rel="noopener">Lutz Stallknecht / Unsplash</a></span>
                 <div class="card-label">📖 Verse of the Day</div>
                 <blockquote class="verse-block"><p id="todayVerseText"></p><cite id="todayVerseRef"></cite></blockquote>
                 <div class="btn-row">
