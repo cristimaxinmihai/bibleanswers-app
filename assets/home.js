@@ -169,7 +169,8 @@
         ['dra', 'Douay-Rheims', 'Douay-Rheims (Catholic)'],
         ['bsb', 'BSB', 'Berean Standard Bible (modern)'],
         ['web', 'WEB', 'World English Bible (modern)'],
-        ['asv', 'ASV', 'American Standard Version (1901)']
+        ['asv', 'ASV', 'American Standard Version (1901)'],
+        ['bbe', 'BBE', 'Bible in Basic English (simple)']
     ];
     function getBible() {
         var b = load('abaBible', 'kjv');
@@ -199,7 +200,7 @@
     window.abaBibleVerse = bibleVerse;
     var bibleListeners = [];
     function onBibleChange(fn) { bibleListeners.push(fn); }
-    var BIBLE_CHIP = { kjv: 'King James', bsb: 'Berean', web: 'World English', asv: 'American Standard', dra: 'Catholic' };
+    var BIBLE_CHIP = { kjv: 'King James', bsb: 'Berean', web: 'World English', asv: 'American Standard', bbe: 'Basic English', dra: 'Catholic' };
     function setupBiblePicker() {
         var box = $('bibleChips');
         if (!box) return;

@@ -14,6 +14,7 @@ export const BIBLES = {
   bsb: { label: 'BSB', name: 'Berean Standard Bible' },
   web: { label: 'WEB', name: 'World English Bible' },
   asv: { label: 'ASV', name: 'American Standard Version' },
+  bbe: { label: 'BBE', name: 'Bible in Basic English' },
   dra: { label: 'Douay-Rheims', name: 'Douay-Rheims (Catholic)' }
 };
 
