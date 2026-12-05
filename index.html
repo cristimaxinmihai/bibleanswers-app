@@ -856,6 +856,11 @@ body {
             </div>
             <p class="support-note support-link" style="text-align:center;" hidden>The daily verse, prayers, puzzle and reading plans are free for everyone. If AskBibleAnswers has blessed you, you can help keep them free.</p>
             <div style="text-align:center;"><a class="support-btn support-link" href="#" target="_blank" rel="noopener" hidden>💛 Support AskBibleAnswers</a></div>
+            <p class="support-note" id="giftThanks" hidden style="text-align:center;font-weight:600;color:var(--gold);">🎁 Thank you! Your gift is on its way. Ask them to sign up at askbibleanswers.com with the email you entered, and Premium will be waiting.</p>
+            <div class="btn-row" style="justify-content:center;">
+                <a class="btn-ghost gift-btn" id="giftLink" href="#" target="_blank" rel="noopener" hidden>🎁 Give a year of Premium</a>
+                <a class="btn-ghost gift-btn" id="familyLink" href="#" target="_blank" rel="noopener" hidden>👨‍👩‍👧 Family plan (up to 4)</a>
+            </div>
         </div>
     </div>
 
@@ -948,7 +953,13 @@ body {
                     return;
                 }
 
-                const subscribed = data.subscription_status === 'active' || data.subscription_status === 'trialing';
+                let subscribed = data.subscription_status === 'active' || data.subscription_status === 'trialing';
+                if (!subscribed && currentUser.email) {
+                    try {
+                        const g = await sb.from('premium_grants').select('expires_at').gt('expires_at', new Date().toISOString()).limit(1);
+                        if (g.data && g.data.length) subscribed = true;
+                    } catch (e) {}
+                }
                 const used = data.questions_day === todayUtc() ? (data.questions_used_today || 0) : 0;
                 const started = data.created_at ? new Date(data.created_at) : new Date();
                 const ageDays = (Date.now() - started.getTime()) / 86400000;

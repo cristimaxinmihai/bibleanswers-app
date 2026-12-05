@@ -41,6 +41,7 @@ export default async function handler(req, res) {
   }
 
   let userId = null;
+  let userEmail = '';
   if (!isAnon) {
     try {
       const userRes = await fetch(SUPABASE_URL + '/auth/v1/user', {
@@ -51,6 +52,7 @@ export default async function handler(req, res) {
       }
       const user = await userRes.json();
       userId = user.id;
+      userEmail = (user.email || '').toLowerCase();
     } catch (e) {
       return res.status(401).json({ error: 'sign_in_required' });
     }
@@ -102,8 +104,20 @@ export default async function handler(req, res) {
     }
   }
 
-  const subscribed = profile.subscription_status === 'active' ||
+  let subscribed = profile.subscription_status === 'active' ||
                      profile.subscription_status === 'trialing';
+  // A gift or family plan bought for this email counts as Premium until it expires.
+  if (!subscribed && userEmail) {
+    try {
+      const g = await fetch(
+        SUPABASE_URL + '/rest/v1/premium_grants?email=ilike.' + encodeURIComponent(userEmail) +
+        '&expires_at=gt.' + encodeURIComponent(new Date().toISOString()) + '&select=id&limit=1',
+        { headers: { apikey: SERVICE_KEY, Authorization: 'Bearer ' + SERVICE_KEY } }
+      );
+      const rows = g.ok ? await g.json() : [];
+      if (Array.isArray(rows) && rows.length) subscribed = true;
+    } catch (e) { /* no grants table yet */ }
+  }
   const today = new Date().toISOString().slice(0, 10);
   const used = profile.questions_day === today ? profile.questions_used_today : 0;
 

@@ -64,6 +64,33 @@ async function saveSubscription(sub, userIdHint) {
   return false;
 }
 
+
+// Gift and family Premium: a one-time payment whose custom fields hold the recipients' emails.
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+async function saveGrants(session) {
+  const emails = [];
+  (session.custom_fields || []).forEach((f) => {
+    const v = f && f.text && f.text.value ? String(f.text.value).trim().toLowerCase() : '';
+    if (EMAIL_RE.test(v)) emails.push(v);
+  });
+  if (!emails.length) return;
+  const items = await stripeGet('checkout/sessions/' + session.id + '/line_items');
+  const name = items && items.data && items.data[0] ? String(items.data[0].description || '') : '';
+  const isFamily = /family/i.test(name);
+  if (!isFamily && !/gift/i.test(name)) return;
+  const buyer = session.customer_details && session.customer_details.email ? session.customer_details.email.trim().toLowerCase() : null;
+  if (isFamily && buyer) emails.push(buyer);
+  const unique = emails.filter((e, i) => emails.indexOf(e) === i).slice(0, isFamily ? 4 : 1);
+  const expires = new Date(Date.now() + 366 * 86400000).toISOString();
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const r = await fetch(SUPABASE_URL + '/rest/v1/premium_grants', {
+    method: 'POST',
+    headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=minimal' },
+    body: JSON.stringify(unique.map((email) => ({ email, source: isFamily ? 'family' : 'gift', purchaser_email: buyer, stripe_session: session.id, expires_at: expires }))),
+  });
+  console.log('premium grants', session.id, r.status, unique.length);
+}
+
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
@@ -101,6 +128,9 @@ module.exports = async (req, res) => {
       if (obj.subscription) {
         const sub = await stripeGet('subscriptions/' + obj.subscription);
         if (sub) await saveSubscription(sub, userId);
+      }
+      if (obj.mode === 'payment' && obj.payment_status === 'paid') {
+        await saveGrants(obj);
       }
     } else if (
       event.type === 'customer.subscription.updated' ||

@@ -421,3 +421,4 @@ footer { background: var(--wash) !important; border-top-color: var(--border-colo
 .followup-card { border-color: var(--gold) !important; background: var(--gold-soft) !important; margin-bottom: 20px !important; }
 .followup-text { font-family: var(--serif); font-size: 17px; line-height: 1.55; margin: 0; }
 .listen-btn { margin-left: 0; }
+.gift-btn { text-decoration: none; display: inline-block; }
