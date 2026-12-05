@@ -425,7 +425,7 @@ footer { background: var(--wash) !important; border-top-color: var(--border-colo
 
 /* ---------- Bible translation chips (top of the hero) ---------- */
 .bible-row { text-align: center; margin: 0 auto 14px; max-width: 420px; }
-@media (min-width: 720px) { .bible-row { max-width: none; } }
+@media (min-width: 720px) { .bible-row { max-width: none; } .bible-hint { max-width: 620px; } }
 .bible-chips {
     display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 6px; border-radius: 22px;
     background: rgba(255,255,255,.82); border: 1px solid rgba(154,106,31,.22);
@@ -442,6 +442,7 @@ footer { background: var(--wash) !important; border-top-color: var(--border-colo
 .bible-chip:hover { background: rgba(200,137,58,.14); }
 .bible-chip.on { background: #9a6a1f; color: #fff; box-shadow: 0 1px 4px rgba(58,42,22,.25); }
 .bible-chip:focus-visible { outline: 2px solid #c8893a; outline-offset: 2px; }
+.bible-hint { margin: 8px auto 0; max-width: 360px; font-size: 12.5px; line-height: 1.35; color: rgba(255,255,255,.95); text-shadow: 0 1px 4px rgba(0,0,0,.45); }
 .bible-name { margin: 0 0 6px; font-size: 12.5px; color: rgba(255,255,255,.92); text-shadow: 0 1px 4px rgba(0,0,0,.35); }
 @media (max-width: 719px) {
     .bible-chips { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; width: 100%; box-sizing: border-box; align-items: stretch; }

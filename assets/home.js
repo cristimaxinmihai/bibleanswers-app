@@ -201,6 +201,14 @@
     var bibleListeners = [];
     function onBibleChange(fn) { bibleListeners.push(fn); }
     var BIBLE_CHIP = { kjv: 'King James', bsb: 'Berean', web: 'World English', asv: 'American Standard', bbe: 'Basic English', dra: 'Catholic' };
+    var BIBLE_HINT = {
+        kjv: 'King James Version: the classic 1611 wording, loved by generations.',
+        dra: 'Douay-Rheims: the traditional Catholic Bible, with Tobit, Wisdom and Maccabees.',
+        bsb: 'Berean Standard Bible: modern, clear and close to the original languages.',
+        web: 'World English Bible: modern, easy-to-read English.',
+        asv: 'American Standard Version: a careful word-for-word translation from 1901.',
+        bbe: 'Bible in Basic English: very simple words, great for new readers and kids.'
+    };
     function setupBiblePicker() {
         var box = $('bibleChips');
         if (!box) return;
@@ -216,6 +224,10 @@
             });
             var b = BIBLES.filter(function (x) { return x[0] === t; })[0];
             var n = $('bibleName'); if (n) n.textContent = b[2];
+            var h = $('bibleHint');
+            var chosen = false;
+            try { chosen = !!localStorage.getItem('abaBible'); } catch (e) {}
+            if (h && chosen) h.textContent = BIBLE_HINT[t];
         };
         show();
         box.addEventListener('click', function (e) {
