@@ -484,6 +484,65 @@ async function sendSequenceEmails() {
   return count;
 }
 
+// --- Gift / family Premium ending soon -------------------------------------
+// One email 30 days before a gift or family year ends, one more 7 days before.
+// Skipped for people who already pay for their own subscription.
+const FAMILY_RENEW_URL = 'https://buy.stripe.com/00w8wQ1da21Gd2b7do7Re02';
+function grantMail(days, isFamilyBuyer, endDate) {
+  const when = endDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/Chicago' });
+  const url = isFamilyBuyer ? FAMILY_RENEW_URL : SITE;
+  const label = isFamilyBuyer ? 'Renew the family plan' : 'Keep Premium';
+  const subject = days > 7 ? 'A gentle reminder: your Premium year ends in 30 days' : 'One more week of your AskBibleAnswers Premium';
+  const lead = isFamilyBuyer
+    ? 'Thank you for sharing AskBibleAnswers with your family this year. It has been a joy to walk alongside each of you. Just a gentle note: your family plan ends on ' + when + '. If it has been a blessing, you can renew it in a minute and everyone keeps Premium.'
+    : 'Thank you for spending this year with AskBibleAnswers. It has been a joy to be part of your time in God\u2019s Word. Just a gentle note: your year of Premium ends on ' + when + '. If you would like to keep asking up to 50 questions a day, you can continue in a minute.';
+  const after = 'And if now is not the right time, that is perfectly okay. Your account simply goes back to the free plan, and the daily verse, prayers, puzzle and reading plans stay free for you.';
+  const v = { ref: 'Lamentations 3:22-23', text: 'It is of the LORD\u2019s mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness.' };
+  return {
+    subject,
+    url,
+    html: p('Hi,') + p(esc(lead)) + button(url, label) + p(esc(after)) + verseHtml(v) + p('With you in prayer,<br>Cristian'),
+    text: 'Hi,\n\n' + lead + '\n\n' + label + ': ' + url + '\n\n' + after + '\n\n' + verseText(v) + '\n\nWith you in prayer,\nCristian'
+  };
+}
+
+async function sendGrantExpiryEmails() {
+  const now = Date.now();
+  const in30 = new Date(now + 30 * 86400000).toISOString();
+  let grants;
+  try {
+    grants = await sb('premium_grants?select=id,email,source,purchaser_email,expires_at,reminded_30,reminded_7' +
+      '&expires_at=gt.' + encodeURIComponent(new Date(now).toISOString()) + '&expires_at=lte.' + encodeURIComponent(in30) + '&order=expires_at.asc&limit=200');
+  } catch (e) {
+    return 0; // reminder columns not created yet
+  }
+  let sent = 0;
+  const done = {};
+  for (const g of grants || []) {
+    const daysLeft = (new Date(g.expires_at).getTime() - now) / 86400000;
+    const step = daysLeft <= 7 ? (g.reminded_7 ? null : '7') : (g.reminded_30 ? null : '30');
+    if (!step) continue;
+    const email = String(g.email || '').toLowerCase();
+    if (done[email + step]) continue;
+    done[email + step] = true;
+    const profs = await sb('profiles?select=subscription_status,unsubscribe_token&email=eq.' + encodeURIComponent(email) + '&limit=1').catch(() => []);
+    const prof = profs && profs[0];
+    const mark = step === '7' ? { reminded_7: new Date().toISOString(), reminded_30: g.reminded_30 || new Date().toISOString() } : { reminded_30: new Date().toISOString() };
+    if (prof && PAYING.includes(prof.subscription_status)) {
+      await sb('premium_grants?id=eq.' + g.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(mark) });
+      continue;
+    }
+    const isFamilyBuyer = g.source === 'family' && g.purchaser_email && String(g.purchaser_email).toLowerCase() === email;
+    const mail = grantMail(step === '7' ? 7 : 30, isFamilyBuyer, new Date(g.expires_at));
+    const unsubUrl = prof && prof.unsubscribe_token ? 'https://askbibleanswers.com/api/unsubscribe?token=' + prof.unsubscribe_token : SITE;
+    if (await sendEmail(email, unsubUrl, mail)) {
+      sent++;
+      await sb('premium_grants?id=eq.' + g.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(mark) });
+    }
+  }
+  return sent;
+}
+
 export default async function handler(req, res) {
   if (req.headers.authorization !== 'Bearer ' + process.env.CRON_SECRET) {
     return res.status(401).json({ error: 'unauthorized' });
@@ -492,7 +551,8 @@ export default async function handler(req, res) {
   try {
     const first = await sendFirstEmails();
     const sequence = await sendSequenceEmails();
-    return res.status(200).json({ sent: first, sequence });
+    const giftEnding = await sendGrantExpiryEmails();
+    return res.status(200).json({ sent: first, sequence, giftEnding });
   } catch (e) {
     return res.status(500).json({ error: e.message });
   }

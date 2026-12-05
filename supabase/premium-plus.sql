@@ -25,3 +25,7 @@ drop trigger if exists protect_profile_billing on public.profiles;
 create trigger protect_profile_billing
   before update on public.profiles
   for each row execute function public.protect_profile_billing();
+
+-- Gift / family Premium: remember which ending-soon emails were sent (30 and 7 days before).
+alter table public.premium_grants add column if not exists reminded_30 timestamptz;
+alter table public.premium_grants add column if not exists reminded_7 timestamptz;
