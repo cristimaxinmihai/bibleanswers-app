@@ -488,16 +488,53 @@
         ['Psalm 121', 'My help cometh from the LORD', 'psalm-121'],
         ['Psalm 139', 'Fearfully and wonderfully made', 'psalm-139']
     ];
+    // Holy Week: Palm Sunday to Easter Sunday.
+    var HOLY_WEEK = [
+        ['Matthew 21:1-11', 'Palm Sunday: the King comes', 'matthew-21'],
+        ['Mark 11:15-19', 'Jesus cleanses the temple', 'mark-11'],
+        ['John 12:20-36', 'The hour is come', 'john-12'],
+        ['Mark 14:1-11', 'Anointed at Bethany', 'mark-14'],
+        ['John 13:1-17', 'Maundy Thursday: he washes their feet', 'john-13'],
+        ['John 19:16-30', 'Good Friday: It is finished', 'john-19'],
+        ['Matthew 27:57-66', 'Holy Saturday: the sealed tomb', 'matthew-27'],
+        ['Matthew 28:1-10', 'Easter: He is risen', 'matthew-28']
+    ];
+    // Easter Sunday (Gregorian calendar), as a local Date.
+    function easterDate(y) {
+        var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4;
+        var f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+        var i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+        var m = Math.floor((a + 11 * h + 22 * l) / 451);
+        var month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+        return new Date(y, month - 1, day);
+    }
+    // The plan switches by itself with the season:
+    // Advent Dec 1-25, Holy Week from Palm Sunday to a week after Easter, Psalms the rest of the year.
+    function currentPlan(now) {
+        if (now.getMonth() === 11 && now.getDate() <= 25) {
+            return { dated: true, plan: ADVENT, id: 'advent-' + now.getFullYear(), idx: now.getDate() - 1,
+                title: 'Advent: The Road to Christmas', sub: '25 short readings, one for each day of December until Christmas.',
+                dayLabel: function (i) { return ' \u00B7 December ' + (i + 1); } };
+        }
+        var easter = easterDate(now.getFullYear());
+        var palm = new Date(easter.getFullYear(), easter.getMonth(), easter.getDate() - 7);
+        var fromPalm = daysBetween(dayKey(palm), dayKey(now));
+        if (fromPalm >= 0 && fromPalm <= 14) {
+            return { dated: true, plan: HOLY_WEEK, id: 'holyweek-' + now.getFullYear(), idx: Math.min(fromPalm, HOLY_WEEK.length - 1),
+                title: 'Holy Week: The Road to Easter', sub: '8 readings from Palm Sunday to the empty tomb.',
+                dayLabel: function () { return ''; } };
+        }
+        return { dated: false, plan: PSALMS_PLAN, id: 'psalms7', title: 'Psalms for Anxious Days',
+            sub: '7 days, one Psalm a day, for when your heart feels heavy.', dayLabel: function () { return ''; } };
+    }
     function renderPlan() {
-        var now = new Date();
-        var isAdvent = now.getMonth() === 11 && now.getDate() <= 25;
-        var plan = isAdvent ? ADVENT : PSALMS_PLAN;
-        var planId = isAdvent ? 'advent-' + now.getFullYear() : 'psalms7';
-        var title = isAdvent ? 'Advent: The Road to Christmas' : 'Psalms for Anxious Days';
-        var sub = isAdvent ? '25 short readings, one for each day of December until Christmas.' : '7 days, one Psalm a day, for when your heart feels heavy.';
+        var now = window.__abaNow ? new Date(window.__abaNow) : new Date();
+        var cur = currentPlan(now);
+        var plan = cur.plan, planId = cur.id, title = cur.title, sub = cur.sub;
+        var isAdvent = cur.dated;
         var state = load('abaPlan-' + planId, { done: [], started: dayKey() });
-        var todayIdx = isAdvent ? now.getDate() - 1 : Math.min(plan.length - 1, Math.max(0, daysBetween(state.started, dayKey())));
-        // In the 7-day plan, "today" is the first reading not yet done.
+        var todayIdx = isAdvent ? cur.idx : 0;
+        // In the 7-day Psalms plan, "today" is the first reading not yet done.
         if (!isAdvent) {
             for (var k = 0; k < plan.length; k++) { if (state.done.indexOf(k) === -1) { todayIdx = k; break; } }
         }
@@ -509,7 +546,7 @@
         var item = plan[todayIdx];
         var doneToday = state.done.indexOf(todayIdx) !== -1;
         $('planToday').innerHTML =
-            '<div class="plan-day">Day ' + (todayIdx + 1) + (isAdvent ? ' · December ' + (todayIdx + 1) : '') + '</div>' +
+            '<div class="plan-day">Day ' + (todayIdx + 1) + cur.dayLabel(todayIdx) + '</div>' +
             '<div class="plan-title">' + esc(item[1]) + '</div>' +
             '<div><a href="/' + item[2] + '/">Read ' + esc(item[0]) + ' (KJV) →</a></div>';
         var btn = $('planDoneBtn');
