@@ -961,6 +961,29 @@
             : '🔒 Private: saved only on this device. Sign in to keep it on all your devices.';
     }
 
+    // Tapping the streak chip takes you somewhere useful:
+    // not done today -> today's verse to start; done -> your week and badges.
+    function setupStreakChip() {
+        var chip = $('streakChip');
+        if (!chip) return;
+        chip.setAttribute('role', 'button');
+        chip.setAttribute('tabindex', '0');
+        chip.setAttribute('aria-label', 'Your daily streak. Tap to keep it going.');
+        var go = function () {
+            var doneToday = getStreak().last === dayKey();
+            var week = $('weekCard');
+            var target = doneToday && week && !week.hidden ? week : $('todayVerseCard');
+            if (!target) return;
+            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            target.classList.remove('pulse');
+            void target.offsetWidth;
+            target.classList.add('pulse');
+            if (window.gtag) gtag('event', 'streak_chip_tap', { done_today: doneToday });
+        };
+        chip.addEventListener('click', go);
+        chip.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    }
+
     // =========================================================
     // INIT
     // =========================================================
@@ -975,6 +998,7 @@
         setupSupport();
         renderQuiz();
         renderWeek();
+        setupStreakChip();
         loadDevotional();
         loadWall();
         updateJournalNote();
