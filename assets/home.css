@@ -339,3 +339,28 @@ footer { background: var(--wash) !important; border-top-color: var(--border-colo
 .streak-chip::after { content: '\203A'; margin-left: 2px; font-size: 16px; color: var(--text-secondary); }
 @keyframes abaPulse { 0% { box-shadow: 0 0 0 0 rgba(224, 160, 60, .55); } 100% { box-shadow: 0 0 0 14px rgba(224, 160, 60, 0); } }
 .pulse { animation: abaPulse 1.1s ease-out 2; }
+
+/* ---------- Polish after phone review ---------- */
+/* Cards that use display:flex must still disappear when [hidden]. */
+[hidden] { display: none !important; }
+.prayer-more { display: none !important; }
+
+/* Streak chip stays on one line on phones. */
+.streak-chip { white-space: nowrap; max-width: 100%; }
+@media (max-width: 480px) {
+    .streak-chip { font-size: 13px; padding: 5px 11px; }
+    .streak-chip .streak-sub { display: none; }
+}
+
+/* Warm photos at the top of the verse of the day and the devotional (Unsplash License, credited on the card). */
+.card-photo {
+    margin: -20px -20px 14px; height: 150px; border-radius: 18px 18px 0 0;
+    background-size: cover; background-position: center 55%; position: relative;
+}
+.card-photo::after { content: ''; position: absolute; inset: 0; border-radius: inherit;
+    background: linear-gradient(to bottom, rgba(0,0,0,0) 45%, var(--card-bg) 100%); }
+.photo-verse { background-image: url("https://images.unsplash.com/photo-1784657851006-d7658da58cb5?w=900&q=70&auto=format&fit=crop"); }
+.photo-devo { background-image: url("https://images.unsplash.com/photo-1758637689126-2598f5b17ceb?w=900&q=70&auto=format&fit=crop"); background-position: center 40%; }
+.photo-credit { display: block; font-size: 11px; color: var(--text-secondary); text-align: right; margin: -10px 0 8px; opacity: .8; }
+.photo-credit a { color: inherit; }
+@media (max-width: 700px) { .card-photo { margin: -20px -20px 14px; height: 130px; } }

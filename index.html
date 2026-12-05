@@ -636,6 +636,8 @@ body {
         <div class="section-title">Today</div>
         <div class="today-grid">
             <div class="today-card wide" id="todayVerseCard">
+                <div class="card-photo photo-verse" role="img" aria-label="Sunrise over misty hills"></div>
+                <span class="photo-credit">Photo: <a href="https://unsplash.com/photos/sunrise-over-foggy-forest-hills-with-golden-light-XeFFn5cX2oA" target="_blank" rel="noopener">Zetong Li / Unsplash</a></span>
                 <div class="card-label">📖 Verse of the Day</div>
                 <blockquote class="verse-block"><p id="todayVerseText"></p><cite id="todayVerseRef"></cite></blockquote>
                 <div class="btn-row">
@@ -672,6 +674,8 @@ body {
                 </div>
             </div>
             <div class="today-card wide" id="devoCard" hidden>
+                <div class="card-photo photo-devo" role="img" aria-label="Misty mountains at sunrise"></div>
+                <span class="photo-credit">Photo: <a href="https://unsplash.com/photos/misty-mountains-at-sunrise-with-soft-golden-light-nQc_EMhuRUA" target="_blank" rel="noopener">Yang Zhiyuan / Unsplash</a></span>
                 <div class="card-label">☕ Today’s Devotional</div>
                 <h3 id="devoTitle"></h3>
                 <blockquote class="verse-block"><p id="devoVerse"></p><cite id="devoRef"></cite></blockquote>
@@ -1534,15 +1538,18 @@ body {
 
         function renderPrayers(list) {
             const container = document.getElementById('prayersContainer');
+            const showAll = container.dataset.all === '1';
             container.innerHTML = list.map((p, i) => `
-                <div class="faq-card" id="prayer-${i}" onclick="togglePrayer(${i})">
+                <div class="faq-card${!showAll && i >= 3 ? ' prayer-more' : ''}" id="prayer-${i}" onclick="togglePrayer(${i})">
                     <div class="faq-question">
                         <span>🙏 ${p.title}</span>
                         <span class="chevron">▾</span>
                     </div>
                     <div class="passage-box"><em>${p.text}</em></div>
                 </div>
-            `).join('');
+            `).join('') + (!showAll && list.length > 3
+                ? `<div class="see-all-wrap" style="margin:4px 0 0;"><button type="button" class="btn-ghost" onclick="document.getElementById('prayersContainer').dataset.all='1'; renderPrayers(prayersData);">Show all ${list.length} prayers</button></div>`
+                : '');
         }
 
         function togglePrayer(i) {
