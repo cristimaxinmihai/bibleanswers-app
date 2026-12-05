@@ -607,7 +607,7 @@ body {
         <div id="paywallBox" style="display:none;background:#fff;border:1px solid var(--border-color);border-radius:14px;padding:30px 24px;margin-bottom:50px;text-align:center;">
             <div id="paywallIcon" style="font-size:32px;margin-bottom:10px;">🔒</div>
             <h3 id="paywallTitle" style="margin:0 0 8px;font-size:22px;">Your free trial has ended</h3>
-            <p id="paywallSubtitle" style="color:var(--text-secondary);font-size:14.5px;margin:0 0 24px;">Subscribe to keep asking AskBibleAnswers AI unlimited questions, every day.</p>
+            <p id="paywallSubtitle" style="color:var(--text-secondary);font-size:14.5px;margin:0 0 24px;">Subscribe to keep asking AskBibleAnswers AI up to 50 questions a day.</p>
 
             <div style="display:flex;flex-direction:column;gap:12px;max-width:340px;margin:0 auto 14px;">
                 <button onclick="handleSubscribe('monthly')" style="width:100%;background:var(--accent-color);color:#fff;border:none;border-radius:14px;padding:14px 12px;cursor:pointer;">
@@ -1715,8 +1715,8 @@ if (!clientId) { clientId = (crypto.randomUUID ? crypto.randomUUID() : String(Da
             const paywallBox = document.getElementById('paywallBox');
             if (!paywallBox) return;
             document.getElementById('paywallIcon').textContent = '📖';
-            document.getElementById('paywallTitle').textContent = 'Keep asking — unlimited answers from Scripture';
-            document.getElementById('paywallSubtitle').textContent = 'Ask as many questions as you want, every day. Try it free for 7 days.';
+            document.getElementById('paywallTitle').textContent = 'Keep asking — up to 50 answers a day from Scripture';
+            document.getElementById('paywallSubtitle').textContent = 'Ask up to 50 questions a day. Try it free for 7 days.';
             paywallBox.style.display = 'block';
             // The plans get the whole screen: no install banner on top of them.
             const ib = document.getElementById('installBanner');
@@ -1749,7 +1749,7 @@ if (!clientId) { clientId = (crypto.randomUUID ? crypto.randomUUID() : String(Da
 
             document.getElementById('paywallIcon').textContent = '🔒';
             document.getElementById('paywallTitle').textContent = 'Your free trial has ended';
-            document.getElementById('paywallSubtitle').textContent = 'Subscribe to keep asking AskBibleAnswers AI unlimited questions, every day.';
+            document.getElementById('paywallSubtitle').textContent = 'Subscribe to keep asking AskBibleAnswers AI up to 50 questions a day.';
             paywallBox.style.display = 'block';
             if (chatBox) chatBox.style.display = 'none';
             if (shouldScroll) {
@@ -1797,7 +1797,7 @@ if (!clientId) { clientId = (crypto.randomUUID ? crypto.randomUUID() : String(Da
                 return;
             }
             if (accountState.subscribed) {
-                el.textContent = 'Unlimited questions';
+                el.textContent = 'Premium · up to 50 questions a day';
                 return;
             }
             if (accountState.trialOver) {
@@ -1954,10 +1954,12 @@ if (!clientId) { clientId = (crypto.randomUUID ? crypto.randomUUID() : String(Da
                         accountState.trialOver = true;
                         updateUsageDisplay();
                         showTrialOverPaywall(true);
+                    } else if (response.status === 429 && data && data.error === 'fair_use') {
+                        appendAiMessage('assistant', 'You have reached today\u2019s limit of ' + (data.limit || 50) + ' questions. It resets tomorrow. Thank you for being part of AskBibleAnswers.');
                     } else if (response.status === 429) {
                         appendAiMessage('assistant', window.Capacitor
                             ? 'You have used your free questions for today. Come back tomorrow for another free question.'
-                            : 'You have used your free questions for today. Start a free trial below for unlimited questions.');
+                            : 'You have used your free questions for today. Start a free trial below for up to 50 questions a day.');
                         // In the app: same discreet link Apple approved in 1.1, no prices.
                         if (window.Capacitor && !document.getElementById('appAccountLink')) {
                             const link = document.createElement('p');
