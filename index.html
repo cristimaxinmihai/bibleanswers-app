@@ -614,7 +614,7 @@ body {
             <p style="font-size:12.5px;color:var(--text-secondary);margin:0 0 14px;">No charge today · Cancel anytime · Secure checkout by Stripe</p>
             <p id="paywallFreeNote" style="font-size:13px;color:var(--text-secondary);margin:0;">Not now? You still get 1 free question every day.</p>
             <p class="support-note" id="supportNote">Subscriptions and support keep AskBibleAnswers free for everyone. The daily verse, prayers, puzzle and reading plans will always be free.</p>
-            <a class="support-btn" id="supportBtn" href="#" target="_blank" rel="noopener" hidden>💛 Support AskBibleAnswers</a>
+            <a class="support-btn support-link" id="supportBtn" href="#" target="_blank" rel="noopener" hidden>💛 Support AskBibleAnswers</a>
         </div>
 
         <!-- Today's Journey: a short guided path through the day -->
@@ -791,7 +791,9 @@ body {
                 <label class="wall-anon"><input type="checkbox" id="wallAnon" checked> Post as Anonymous</label>
             </form>
             <p class="wall-msg" id="wallMsg" aria-live="polite"></p>
+            <p class="wall-msg" id="wallBlockedNote" hidden></p>
             <ul class="pj-list wall-list" id="wallList"></ul>
+            <p class="pj-note">Every request is checked before it appears. Report anything inappropriate, block anyone you do not want to see, or write to <a href="mailto:cristimaxinmihai@yahoo.com">cristimaxinmihai@yahoo.com</a>. Reports are reviewed within 24 hours.</p>
         </div>
 
         <div class="section-title">Explore Topics</div>
@@ -844,6 +846,8 @@ body {
                 <button type="button" class="btn-primary" id="shareFriendBtn">Invite a friend</button>
                 <button type="button" class="btn-ghost" id="sharePastorBtn">Share with your pastor</button>
             </div>
+            <p class="support-note support-link" style="text-align:center;" hidden>The daily verse, prayers, puzzle and reading plans are free for everyone. If AskBibleAnswers has blessed you, you can help keep them free.</p>
+            <div style="text-align:center;"><a class="support-btn support-link" href="#" target="_blank" rel="noopener" hidden>💛 Support AskBibleAnswers</a></div>
         </div>
     </div>
 
