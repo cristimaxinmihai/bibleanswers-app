@@ -2,9 +2,11 @@
 //   GET                                   -> { requests: [...] }  newest visible requests
 //   POST { action: 'post', body, anonymous }   (signed in only)   -> { request } or { error }
 //   POST { action: 'prayed' | 'report', id, clientId }            -> { ok, prayed_count }
-// Safety: posts are filtered (links, emails, phone numbers, crude words), limited to
+// Safety: posts are checked by a word filter and by AI before they appear, limited to
 // 3 a day per account, and hidden automatically after 2 reports. Posts that sound like
 // someone is in danger are not published; the person is shown the 988 line instead.
+
+import crypto from 'crypto';
 
 const SUPABASE_URL = 'https://zacllsdldntmcgttudod.supabase.co';
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -32,8 +34,40 @@ const BLOCKED = /(https?:\/\/|www\.|\.com\b|\.net\b|\.org\b|@[a-z0-9_]{2,}|\b\d{
 function clean(text) {
   return String(text || '').replace(/\s+/g, ' ').trim().slice(0, 280);
 }
+// An opaque, stable key per author so a viewer can block someone without ever seeing their account id.
+function authorKey(userId) {
+  if (!userId) return null;
+  return crypto.createHash('sha256').update((process.env.IP_HASH_SALT || 'bibleanswers') + '|author|' + userId).digest('hex').slice(0, 16);
+}
 function publicRow(r) {
-  return { id: r.id, display_name: r.display_name, body: r.body, prayed_count: r.prayed_count, created_at: r.created_at };
+  return { id: r.id, display_name: r.display_name, body: r.body, prayed_count: r.prayed_count, created_at: r.created_at, author: authorKey(r.user_id) };
+}
+
+// AI moderation: 'ok', 'reject' or 'crisis'. If the AI cannot be reached, the word filter above still applies.
+async function aiReview(text) {
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 5,
+        system: 'You moderate a public Christian prayer wall. Reply with exactly one word. ' +
+          'CRISIS if the writer seems at risk of suicide or self-harm, or in immediate danger. ' +
+          'REJECT if it is spam or advertising, sexual, hateful, harassing, mocking faith, violent, contains contact details or full names of private people with private details, or is not a prayer request or praise report. ' +
+          'OK for any sincere prayer request, thanksgiving or praise, even about hard topics like illness, grief, addiction or money.',
+        messages: [{ role: 'user', content: text }]
+      })
+    });
+    if (!r.ok) return 'ok';
+    const data = await r.json();
+    const word = ((data.content || [])[0] || {}).text || '';
+    if (/CRISIS/i.test(word)) return 'crisis';
+    if (/REJECT/i.test(word)) return 'reject';
+    return 'ok';
+  } catch (e) {
+    return 'ok';
+  }
 }
 
 export default async function handler(req, res) {
@@ -44,7 +78,7 @@ export default async function handler(req, res) {
 
   try {
     if (req.method === 'GET') {
-      const rows = await rest('prayer_requests?hidden=eq.false&order=created_at.desc&limit=30&select=id,display_name,body,prayed_count,created_at');
+      const rows = await rest('prayer_requests?hidden=eq.false&order=created_at.desc&limit=30&select=id,user_id,display_name,body,prayed_count,created_at');
       res.setHeader('Cache-Control', 's-maxage=30, stale-while-revalidate=120');
       return res.status(200).json({ requests: (rows || []).map(publicRow) });
     }
@@ -60,17 +94,20 @@ export default async function handler(req, res) {
       if (text.length < 5) return res.status(400).json({ error: 'too_short' });
       if (CRISIS.test(text)) return res.status(200).json({ crisis: true });
       if (BLOCKED.test(text)) return res.status(400).json({ error: 'not_allowed' });
+      const verdict = await aiReview(text);
+      if (verdict === 'crisis') return res.status(200).json({ crisis: true });
+      if (verdict === 'reject') return res.status(400).json({ error: 'not_allowed' });
       const since = new Date(Date.now() - 86400000).toISOString();
       const recent = await rest('prayer_requests?user_id=eq.' + user.id + '&created_at=gte.' + since + '&select=id');
       if ((recent || []).length >= MAX_PER_DAY) return res.status(429).json({ error: 'limit' });
       const first = user.user_metadata && user.user_metadata.first_name ? String(user.user_metadata.first_name).trim().split(/\s+/)[0].slice(0, 30) : '';
       const name = body.anonymous || !first || BLOCKED.test(first) ? 'Anonymous' : first;
-      const rows = await rest('prayer_requests', {
+      const created = await rest('prayer_requests', {
         method: 'POST',
         headers: headers({ Prefer: 'return=representation' }),
         body: JSON.stringify({ user_id: user.id, display_name: name, body: text })
       });
-      return res.status(200).json({ request: publicRow(rows[0]) });
+      return res.status(200).json({ request: publicRow(created[0]) });
     }
 
     if (body.action === 'prayed' || body.action === 'report') {
@@ -85,13 +122,18 @@ export default async function handler(req, res) {
         headers: headers({ Prefer: 'resolution=ignore-duplicates,return=representation' }),
         body: JSON.stringify({ request_id: id, actor, action: body.action })
       });
-      const rows = await rest('prayer_requests?id=eq.' + id + '&select=prayed_count,report_count');
+      const rows = await rest('prayer_requests?id=eq.' + id + '&select=prayed_count,report_count,body');
       if (!rows || !rows[0]) return res.status(404).json({ error: 'not_found' });
       let { prayed_count, report_count } = rows[0];
       if (inserted && inserted.length) {
-        const patch = body.action === 'prayed'
-          ? { prayed_count: prayed_count + 1 }
-          : { report_count: report_count + 1, hidden: report_count + 1 >= HIDE_AFTER_REPORTS };
+        let patch;
+        if (body.action === 'prayed') {
+          patch = { prayed_count: prayed_count + 1 };
+        } else {
+          // A report gets a second look from the AI right away, so a bad post does not wait for a person.
+          const verdict = await aiReview(rows[0].body);
+          patch = { report_count: report_count + 1, hidden: verdict !== 'ok' || report_count + 1 >= HIDE_AFTER_REPORTS };
+        }
         await rest('prayer_requests?id=eq.' + id, { method: 'PATCH', headers: headers({ Prefer: 'return=minimal' }), body: JSON.stringify(patch) });
         if (body.action === 'prayed') prayed_count += 1;
       }

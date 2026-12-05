@@ -26,7 +26,7 @@
     }
     function save(key, value) {
         try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
-        if (window.abaSyncSoon && /^aba(Streak|Plan-|PrayerJournal|Log|Quiz-)/.test(key)) window.abaSyncSoon();
+        if (window.abaSyncSoon && /^aba(Streak|Plan-|PrayerJournal|Log|Quiz-|WallBlocked)/.test(key)) window.abaSyncSoon();
     }
     function esc(s) {
         return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -872,14 +872,26 @@
         var h = Math.round(m / 60); if (h < 24) return h + ' h ago';
         var d = Math.round(h / 24); return d + (d === 1 ? ' day ago' : ' days ago');
     }
+    var wallCache = [];
     function renderWall(list) {
+        wallCache = list;
         var prayed = load('abaWallPrayed', []);
+        var blocked = load('abaWallBlocked', []);
+        var hidden = 0;
+        list = list.filter(function (r) { if (r.author && blocked.indexOf(r.author) !== -1) { hidden++; return false; } return true; });
+        var bn = $('wallBlockedNote');
+        if (bn) {
+            bn.hidden = !hidden && !blocked.length;
+            bn.innerHTML = blocked.length ? 'You blocked ' + blocked.length + (blocked.length === 1 ? ' person' : ' people') + '. <button type="button" class="wall-report" id="wallUnblock">Unblock all</button>' : '';
+        }
         $('wallList').innerHTML = list.length ? list.map(function (r) {
             var did = prayed.indexOf(r.id) !== -1;
             return '<li class="wall-item" data-id="' + r.id + '"><p class="wall-body">' + esc(r.body) + '</p>' +
                 '<div class="wall-meta"><span>' + esc(r.display_name) + ' · ' + timeAgo(r.created_at) + '</span>' +
                 '<button type="button" class="wall-pray' + (did ? ' done' : '') + '" data-act="prayed"' + (did ? ' disabled' : '') + '>🙏 ' + (did ? 'Prayed' : 'I prayed') + ' · ' + r.prayed_count + '</button>' +
-                '<button type="button" class="wall-report" data-act="report">Report</button></div></li>';
+                '<button type="button" class="wall-report" data-act="report">Report</button>' +
+                (r.author ? '<button type="button" class="wall-report" data-act="block" data-author="' + esc(r.author) + '">Block</button>' : '') +
+                '</div></li>';
         }).join('') : '<li class="pj-empty">Be the first to share a prayer request.</li>';
     }
     function loadWall() {
@@ -893,6 +905,14 @@
         $('wallList').addEventListener('click', async function (e) {
             var b = e.target.closest('button[data-act]');
             if (!b) return;
+            if (b.dataset.act === 'block') {
+                if (!confirm('Block this person? You will no longer see their prayer requests on this device and account.')) return;
+                var bl = load('abaWallBlocked', []);
+                if (bl.indexOf(b.dataset.author) === -1) bl.push(b.dataset.author);
+                save('abaWallBlocked', bl);
+                renderWall(wallCache);
+                return;
+            }
             var id = b.closest('.wall-item').dataset.id;
             if (b.dataset.act === 'report' && !confirm('Report this request as inappropriate? It will be reviewed and hidden.')) return;
             b.disabled = true;
@@ -909,6 +929,10 @@
             } else if (b.dataset.act === 'report') {
                 b.textContent = 'Reported';
             }
+        });
+        var cardEl = $('wallCard');
+        cardEl.addEventListener('click', function (e) {
+            if (e.target && e.target.id === 'wallUnblock') { save('abaWallBlocked', []); renderWall(wallCache); }
         });
         $('wallForm').addEventListener('submit', async function (e) {
             e.preventDefault();
@@ -939,7 +963,7 @@
                 return;
             }
             msg.textContent = r.error === 'limit' ? 'You can share up to 3 requests a day.'
-                : r.error === 'not_allowed' ? 'Please leave out links, phone numbers and inappropriate words.'
+                : r.error === 'not_allowed' ? 'This could not be posted. Please share a sincere prayer request, without links, contact details or inappropriate words.'
                 : 'Something went wrong. Please try again.';
         });
     }
@@ -947,7 +971,7 @@
     // =========================================================
     // ACCOUNT SYNC: streak, plans, journal, quiz, activity follow the account
     // =========================================================
-    var SYNC_RE = /^aba(Streak|Plan-|PrayerJournal|Log|Quiz-)/;
+    var SYNC_RE = /^aba(Streak|Plan-|PrayerJournal|Log|Quiz-|WallBlocked)/;
     var syncTimer = null, syncReady = false, syncUser = null;
     function localSnapshot() {
         var out = {};
@@ -983,6 +1007,8 @@
                 });
             } else if (k.indexOf('abaQuiz-') === 0) {
                 local[k] = Object.assign({}, r, l);
+            } else if (k === 'abaWallBlocked') {
+                local[k] = l.concat(r).filter(function (x, i, a) { return a.indexOf(x) === i; });
             }
         });
         return local;
