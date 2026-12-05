@@ -13,10 +13,8 @@
 <meta name="theme-color" content="#fde4bf" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15130f" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<!-- Smart App Banner (iPhone/iPad Safari only). Replace APP_ID with the number from the App Store link of
-     "Bible Word Search: Daily Verse" (apps.apple.com/.../idNNNNNNNNNN) and remove the comment marks.
-<meta name="apple-itunes-app" content="app-id=APP_ID">
--->
+<!-- Smart App Banner (iPhone/iPad Safari only): Bible Word Search: Daily Verse -->
+<meta name="apple-itunes-app" content="app-id=6841104865">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="AskBibleAnswers">
     <meta property="og:title" content="AskBibleAnswers - Grow Your Faith Daily">
@@ -673,6 +671,25 @@ body {
                     <a class="app-link" id="wsAppLink" href="#" target="_blank" rel="noopener">📲 Play more in Bible Word Search: Daily Verse</a>
                 </div>
             </div>
+            <div class="today-card wide" id="devoCard" hidden>
+                <div class="card-label">☕ Today’s Devotional</div>
+                <h3 id="devoTitle"></h3>
+                <blockquote class="verse-block"><p id="devoVerse"></p><cite id="devoRef"></cite></blockquote>
+                <p class="devo-body" id="devoBody"></p>
+                <p class="devo-q"><strong>Reflect:</strong> <span id="devoQuestion"></span></p>
+                <div class="btn-row"><button type="button" class="btn-ghost" id="devoReadBtn">I read it today</button></div>
+            </div>
+            <div class="today-card wide" id="quizCard">
+                <div class="card-label">🧠 Daily Bible Quiz</div>
+                <h3>Three quick questions</h3>
+                <div id="quizBody"></div>
+                <p class="ws-status" id="quizStatus" aria-live="polite"></p>
+            </div>
+            <div class="today-card wide week-card" id="weekCard" hidden>
+                <div class="card-label">📈 Your week</div>
+                <p class="week-text" id="weekText"></p>
+                <div class="badges" id="weekBadges"></div>
+            </div>
         </div>
 
         <!-- Daily encouragement -->
@@ -749,7 +766,21 @@ body {
                 <button type="button" class="pj-tab" id="pjTabAnswered" aria-pressed="false">My Answered Prayers</button>
             </div>
             <ul class="pj-list" id="pjList"></ul>
-            <p class="pj-note">🔒 Private: saved only on this device, never sent to us.</p>
+            <p class="pj-note" id="pjNote">🔒 Private: saved only on this device.</p>
+        </div>
+
+        <!-- PRAYER WALL -->
+        <div class="warm-card" id="wallCard" hidden>
+            <div class="card-label">🙏 Prayer Wall</div>
+            <h3>Pray for one another</h3>
+            <p style="margin:0;color:var(--text-secondary);font-size:15px;line-height:1.5;">Share a short request, and tap “I prayed” when you pray for someone. Please leave out full names and contact details.</p>
+            <form class="pj-form" id="wallForm" style="flex-wrap:wrap;">
+                <input type="text" id="wallInput" maxlength="280" placeholder="Please pray for…" aria-label="Prayer request">
+                <button type="submit" class="btn-primary" id="wallSubmit">Share</button>
+                <label class="wall-anon"><input type="checkbox" id="wallAnon" checked> Post as Anonymous</label>
+            </form>
+            <p class="wall-msg" id="wallMsg" aria-live="polite"></p>
+            <ul class="pj-list wall-list" id="wallList"></ul>
         </div>
 
         <div class="section-title">Explore Topics</div>
@@ -1481,7 +1512,7 @@ body {
         function toggleFaq(i) {
             const card = document.getElementById('faq-' + i);
             card.classList.toggle('active');
-            if (card.classList.contains('active') && window.markActive) markActive();
+            if (card.classList.contains('active') && window.markActive) markActive('read');
         }
 
         // The home page opens with a short list of gentle, popular questions.
@@ -1913,7 +1944,7 @@ if (!clientId) { clientId = (crypto.randomUUID ? crypto.randomUUID() : String(Da
                 saveChatMessage('user', question);
                 saveChatMessage('assistant', data.text);
                 if (window.fbq) fbq('trackCustom', 'AskedQuestion');
-                if (window.markActive) markActive();
+                if (window.markActive) markActive('question');
 
                 // The server already counted this one; keep the page in step.
                 accountState.questionsUsedToday += 1;
