@@ -18,7 +18,7 @@
     var SUPPORT_URL = 'https://buy.stripe.com/14A5kE096dKo6DNdBM7Re00';
 
     // Payment links for a gift year and the family plan (website only). Empty = hidden.
-    var GIFT_URL = '';
+    var GIFT_URL = 'https://buy.stripe.com/cNi9AU4pmbCgbY7btE7Re01';
     var FAMILY_URL = '';
 
     var IN_APP = !!window.Capacitor;
