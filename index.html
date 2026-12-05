@@ -534,12 +534,10 @@ body {
 
     <div class="warm-hero photo-hero" role="img" aria-label="Sunrise over misty hills">
         <div class="main-container" style="margin-bottom:0;">
-            <label class="bible-pick" title="Choose your Bible">
-                <span aria-hidden="true">📖</span> <span id="bibleLabel">KJV</span> <span class="bible-caret" aria-hidden="true">▾</span>
-                <select id="bibleSelect" aria-label="Choose your Bible translation">
-                    <option value="kjv">King James Version</option>
-                </select>
-            </label>
+            <div class="bible-row" role="radiogroup" aria-label="Choose your Bible">
+                <p class="bible-name">📖 Choose your Bible</p>
+                <div class="bible-chips" id="bibleChips"></div>
+            </div>
             <p class="greeting" id="greeting">Welcome</p>
             <div class="streak-chip" id="streakChip">🌱 Start your streak</div>
             <h1 class="hero-title">Grow Your Faith Daily</h1>
