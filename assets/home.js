@@ -17,6 +17,10 @@
     // Leave empty to hide the button.
     var SUPPORT_URL = 'https://buy.stripe.com/14A5kE096dKo6DNdBM7Re00';
 
+    // Payment links for a gift year and the family plan (website only). Empty = hidden.
+    var GIFT_URL = 'https://buy.stripe.com/cNi9AU4pmbCgbY7btE7Re01';
+    var FAMILY_URL = 'https://buy.stripe.com/00w8wQ1da21Gd2b7do7Re02';
+
     var IN_APP = !!window.Capacitor;
     var $ = function (id) { return document.getElementById(id); };
 
@@ -661,6 +665,12 @@
     function setupSupport() {
         var btn = $('supportBtn');
         if (!btn) return;
+        [['giftLink', GIFT_URL], ['familyLink', FAMILY_URL]].forEach(function (p) {
+            var a = $(p[0]); if (a) { if (p[1] && !IN_APP) { a.href = p[1]; a.hidden = false; } else { a.hidden = true; } }
+        });
+        if (/[?&]gift=sent/.test(location.search)) {
+            var t = $('giftThanks'); if (t) { t.hidden = false; setTimeout(function () { t.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 600); }
+        }
         document.querySelectorAll('.support-link').forEach(function (a) {
             if (SUPPORT_URL && !IN_APP) { a.href = SUPPORT_URL; a.hidden = false; } else { a.hidden = true; }
         });

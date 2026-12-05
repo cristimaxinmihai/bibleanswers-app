@@ -25,6 +25,7 @@ export default async function handler(req, res) {
   const FIRST_DAY_LIMIT = platform === 'web' ? 2 : 5;
   const FREE_DAILY_LIMIT = 1;
   const ANON_DAILY_LIMIT = 3;
+  const PREMIUM_DAILY_LIMIT = 50;
   const ANON_IP_DAILY_LIMIT = 40;
 
   const token = (req.headers.authorization || '').replace('Bearer ', '').trim();
@@ -41,6 +42,7 @@ export default async function handler(req, res) {
   }
 
   let userId = null;
+  let userEmail = '';
   if (!isAnon) {
     try {
       const userRes = await fetch(SUPABASE_URL + '/auth/v1/user', {
@@ -51,6 +53,7 @@ export default async function handler(req, res) {
       }
       const user = await userRes.json();
       userId = user.id;
+      userEmail = (user.email || '').toLowerCase();
     } catch (e) {
       return res.status(401).json({ error: 'sign_in_required' });
     }
@@ -102,11 +105,27 @@ export default async function handler(req, res) {
     }
   }
 
-  const subscribed = profile.subscription_status === 'active' ||
+  let subscribed = profile.subscription_status === 'active' ||
                      profile.subscription_status === 'trialing';
+  // A gift or family plan bought for this email counts as Premium until it expires.
+  if (!subscribed && userEmail) {
+    try {
+      const g = await fetch(
+        SUPABASE_URL + '/rest/v1/premium_grants?email=ilike.' + encodeURIComponent(userEmail) +
+        '&expires_at=gt.' + encodeURIComponent(new Date().toISOString()) + '&select=id&limit=1',
+        { headers: { apikey: SERVICE_KEY, Authorization: 'Bearer ' + SERVICE_KEY } }
+      );
+      const rows = g.ok ? await g.json() : [];
+      if (Array.isArray(rows) && rows.length) subscribed = true;
+    } catch (e) { /* no grants table yet */ }
+  }
   const today = new Date().toISOString().slice(0, 10);
   const used = profile.questions_day === today ? profile.questions_used_today : 0;
 
+  // Fair use for Premium: up to PREMIUM_DAILY_LIMIT questions a day, so no one can run up the AI bill.
+  if (subscribed && !isAnon && used >= PREMIUM_DAILY_LIMIT) {
+    return res.status(429).json({ error: 'fair_use', limit: PREMIUM_DAILY_LIMIT });
+  }
   if (!subscribed && !isAnon) {
     const ageDays = (Date.now() - new Date(profile.created_at).getTime()) / 86400000;
     const limit = ageDays < 1 ? FIRST_DAY_LIMIT : FREE_DAILY_LIMIT;
@@ -184,7 +203,7 @@ export default async function handler(req, res) {
         },
         body: JSON.stringify({ client_id: safeClientId, day: anonToday, ip_hash: ipHash, count: anonUsed + 1 })
       });
-    } else if (!subscribed) {
+    } else {
       await fetch(SUPABASE_URL + '/rest/v1/profiles?id=eq.' + userId, {
         method: 'PATCH',
         headers: {
