@@ -166,10 +166,10 @@
     // =========================================================
     var BIBLES = [
         ['kjv', 'KJV', 'King James Version'],
+        ['dra', 'Douay-Rheims', 'Douay-Rheims (Catholic)'],
         ['bsb', 'BSB', 'Berean Standard Bible (modern)'],
         ['web', 'WEB', 'World English Bible (modern)'],
-        ['asv', 'ASV', 'American Standard Version (1901)'],
-        ['dra', 'Douay-Rheims', 'Douay-Rheims (Catholic)']
+        ['asv', 'ASV', 'American Standard Version (1901)']
     ];
     function getBible() {
         var b = load('abaBible', 'kjv');
@@ -199,23 +199,31 @@
     window.abaBibleVerse = bibleVerse;
     var bibleListeners = [];
     function onBibleChange(fn) { bibleListeners.push(fn); }
+    var BIBLE_CHIP = { kjv: 'King James', bsb: 'Berean', web: 'World English', asv: 'American Standard', dra: 'Catholic' };
     function setupBiblePicker() {
-        var sel = $('bibleSelect');
-        if (!sel) return;
-        sel.innerHTML = BIBLES.map(function (b) { return '<option value="' + b[0] + '">' + esc(b[2]) + '</option>'; }).join('');
+        var box = $('bibleChips');
+        if (!box) return;
+        box.innerHTML = BIBLES.map(function (b) {
+            return '<button type="button" class="bible-chip" role="radio" data-bible="' + b[0] + '" title="' + esc(b[2]) + '">' + BIBLE_CHIP[b[0]] + '</button>';
+        }).join('');
         var show = function () {
             var t = getBible();
-            sel.value = t;
+            box.querySelectorAll('.bible-chip').forEach(function (c) {
+                var on = c.dataset.bible === t;
+                c.classList.toggle('on', on);
+                c.setAttribute('aria-checked', on ? 'true' : 'false');
+            });
             var b = BIBLES.filter(function (x) { return x[0] === t; })[0];
-            var lab = $('bibleLabel');
-            if (lab) lab.textContent = b[1];
+            var n = $('bibleName'); if (n) n.textContent = b[2];
         };
         show();
-        sel.addEventListener('change', function () {
-            save('abaBible', sel.value);
+        box.addEventListener('click', function (e) {
+            var c = e.target.closest('.bible-chip');
+            if (!c || c.dataset.bible === getBible()) return;
+            save('abaBible', c.dataset.bible);
             show();
-            bibleListeners.forEach(function (fn) { try { fn(); } catch (e) {} });
-            if (window.gtag) gtag('event', 'bible_pick', { bible: sel.value });
+            bibleListeners.forEach(function (fn) { try { fn(); } catch (err) {} });
+            if (window.gtag) gtag('event', 'bible_pick', { bible: c.dataset.bible });
         });
         window.abaBibleRefresh = show;
     }
