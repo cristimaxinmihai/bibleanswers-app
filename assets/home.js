@@ -1072,6 +1072,63 @@
     }
 
     // =========================================================
+    // LISTEN: read the prayer or devotional aloud with the phone's own voice (free)
+    // =========================================================
+    function setupListen() {
+        if (!('speechSynthesis' in window) || !window.SpeechSynthesisUtterance) return;
+        var pickVoice = function () {
+            var vs = speechSynthesis.getVoices().filter(function (v) { return /^en(-|_)US/i.test(v.lang); });
+            return vs.filter(function (v) { return /Samantha|Ava|Allison|Susan|Google US English|Natural|Premium|Enhanced/i.test(v.name); })[0] || vs[0] || null;
+        };
+        document.querySelectorAll('.listen-btn').forEach(function (b) {
+            b.hidden = false;
+            b.addEventListener('click', function () {
+                if (speechSynthesis.speaking) { speechSynthesis.cancel(); document.querySelectorAll('.listen-btn').forEach(function (x) { x.textContent = '🔊 Listen'; }); return; }
+                var text = b.dataset.listen === 'prayer'
+                    ? ($('todayPrayerTitle').textContent + '. ' + $('todayPrayerText').textContent)
+                    : ($('devoTitle').textContent + '. ' + $('devoVerse').textContent + ' ' + $('devoRef').textContent.replace('(KJV)', '') + '. ' + $('devoBody').textContent + ' ' + $('devoQuestion').textContent);
+                var u = new SpeechSynthesisUtterance(text);
+                var v = pickVoice(); if (v) u.voice = v;
+                u.rate = 0.92; u.pitch = 1;
+                u.onend = u.onerror = function () { b.textContent = '🔊 Listen'; };
+                b.textContent = '⏹ Stop';
+                speechSynthesis.speak(u);
+                markActive(b.dataset.listen === 'prayer' ? 'prayer' : 'read');
+            });
+        });
+    }
+
+    // =========================================================
+    // GENTLE FOLLOW-UP: "Last time you asked about…" (no AI cost until they tap)
+    // =========================================================
+    async function setupFollowup(user) {
+        var card = $('followupCard');
+        if (!card) return;
+        card.hidden = true;
+        if (!user) return;
+        try {
+            var r = await sb.from('chat_messages').select('content, created_at').eq('user_id', user.id).eq('role', 'user').order('created_at', { ascending: false }).limit(1);
+            var row = r.data && r.data[0];
+            if (!row) return;
+            var hours = (Date.now() - new Date(row.created_at)) / 3600000;
+            var seenKey = 'abaFollowupSeen';
+            if (hours < 20 || hours > 24 * 14 || load(seenKey, '') === row.created_at) return;
+            var q = row.content.trim().replace(/\s+/g, ' ');
+            if (q.length > 90) q = q.slice(0, 87) + '…';
+            var name = firstName();
+            $('followupText').textContent = (name ? name + ', last' : 'Last') + ' time you asked: “' + q + '”. How are things going with that today?';
+            card.hidden = false;
+            $('followupYes').onclick = function () {
+                save(seenKey, row.created_at); card.hidden = true;
+                var input = $('aiInput');
+                input.value = 'A few days ago I asked: "' + q + '". I want to share how it is going now.';
+                input.focus(); input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            };
+            $('followupNo').onclick = function () { save(seenKey, row.created_at); card.hidden = true; };
+        } catch (e) {}
+    }
+
+    // =========================================================
     // INIT
     // =========================================================
     function init() {
@@ -1087,6 +1144,7 @@
         renderWeek();
         setupStreakChip();
         setupJourney();
+        setupListen();
         setupReveal();
         loadDevotional();
         loadWall();
@@ -1116,6 +1174,7 @@
                 if ((u && u.id) === lastSyncUser) return;
                 lastSyncUser = u && u.id;
                 pullSync(u);
+                setupFollowup(u);
             };
             sb.auth.onAuthStateChange(function (_e, session) { onAuth(session); });
             sb.auth.getSession().then(function (r) { onAuth(r.data.session); });
