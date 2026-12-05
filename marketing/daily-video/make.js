@@ -27,21 +27,22 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden}
 body{font-family:'Inter',sans-serif;color:#fff;background:linear-gradient(180deg,${PAL[0]} 0%,${PAL[1]} 58%,${PAL[2]} 78%,${PAL[3]} 100%);position:relative}
 .glow{position:absolute;left:50%;top:820px;width:1000px;height:1000px;margin-left:-500px;border-radius:50%;background:radial-gradient(circle,${PAL[2]}ee 0%,${PAL[2]}66 22%,transparent 62%)}
 svg.hills{position:absolute;left:0;bottom:0}
-.wrap{position:absolute;left:90px;right:130px;top:330px;text-align:center}
+/* TikTok safe zone: top bar ~260px, right rail ~180px, caption area at the bottom */
+.wrap{position:absolute;left:120px;right:190px;top:330px;text-align:center}
 .serif{font-family:'Crimson Text',serif}
 .shadow{text-shadow:0 4px 28px rgba(0,0,0,.45)}
-.brand{position:absolute;top:170px;left:0;right:0;text-align:center;font-weight:600;font-size:38px;letter-spacing:.5px;opacity:.92}
+.brand{position:absolute;top:330px;left:120px;right:190px;text-align:center;font-weight:600;font-size:38px;letter-spacing:.5px;opacity:.92}
 </style>
 <div class="glow"></div>
 <svg class="hills" width="${W}" height="760" viewBox="0 0 1080 760"><path d="M0 330 C180 250 330 300 500 260 C700 210 860 300 1080 240 L1080 760 L0 760Z" fill="${PAL[3]}" opacity=".9"/><path d="M0 470 C220 400 400 470 600 420 C800 370 930 440 1080 400 L1080 760 L0 760Z" fill="${PAL[4]}"/></svg>
 <div class="brand shadow">📖 AskBibleAnswers</div>`;
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-const vsize = t.verse.length > 190 ? 64 : t.verse.length > 130 ? 72 : t.verse.length > 80 ? 82 : 96;
+const vsize = t.verse.length > 190 ? 58 : t.verse.length > 130 ? 66 : t.verse.length > 80 ? 76 : 90;
 const scenes = [
-  { name: 's1', dur: 2.6, html: `${base}<div class="wrap" style="top:560px"><div class="serif shadow" style="font-size:132px;line-height:1.08;font-weight:600">${esc(t.hook)}</div><div class="shadow" style="margin-top:56px;font-size:46px;opacity:.95">Here’s what God says 👇</div></div>` },
-  { name: 's2', dur: Math.min(8, 3.2 + t.verse.split(' ').length / 4.2), html: `${base}<div class="wrap" style="top:420px"><div class="serif shadow" style="font-size:${vsize}px;line-height:1.28;font-weight:600">“${esc(t.verse)}”</div><div class="shadow" style="margin-top:50px;font-size:46px;font-weight:600;color:#ffe6b0">${esc(t.ref)} (KJV)</div></div>` },
-  { name: 's3', dur: 3.6, html: `${base}<div class="wrap" style="top:470px"><div class="serif shadow" style="font-size:96px;line-height:1.12;font-weight:600">Ask the Bible anything.</div><div style="margin:56px auto 0;max-width:780px;background:rgba(255,255,255,.94);color:#2b2118;border-radius:36px;padding:34px 40px;font-size:42px;line-height:1.3;text-align:left;box-shadow:0 18px 50px rgba(0,0,0,.3)">💬 ${esc(t.q)}</div><div class="shadow" style="margin-top:46px;font-size:40px;opacity:.95">King James · Catholic · Berean · and more</div><div style="display:inline-block;margin-top:50px;background:#c8893a;color:#fff;font-weight:700;font-size:52px;padding:26px 54px;border-radius:999px;box-shadow:0 14px 40px rgba(0,0,0,.3)">askbibleanswers.com</div><div class="shadow" style="margin-top:26px;font-size:38px;opacity:.9">Free to start</div></div>` }
+  { name: 's1', dur: 2.6, html: `${base}<div class="wrap" style="top:640px"><div class="serif shadow" style="font-size:120px;line-height:1.08;font-weight:600">${esc(t.hook)}</div><div class="shadow" style="margin-top:56px;font-size:46px;opacity:.95">Here’s what God says 👇</div></div>` },
+  { name: 's2', dur: Math.min(8, 3.2 + t.verse.split(' ').length / 4.2), html: `${base}<div class="wrap" style="top:500px"><div class="serif shadow" style="font-size:${vsize}px;line-height:1.28;font-weight:600">“${esc(t.verse)}”</div><div class="shadow" style="margin-top:50px;font-size:46px;font-weight:600;color:#ffe6b0">${esc(t.ref)} (KJV)</div></div>` },
+  { name: 's3', dur: 3.6, html: `${base}<div class="wrap" style="top:480px"><div class="serif shadow" style="font-size:88px;line-height:1.12;font-weight:600">Ask the Bible anything.</div><div style="margin:56px auto 0;max-width:700px;background:rgba(255,255,255,.94);color:#2b2118;border-radius:36px;padding:34px 40px;font-size:42px;line-height:1.3;text-align:left;box-shadow:0 18px 50px rgba(0,0,0,.3)">💬 ${esc(t.q)}</div><div class="shadow" style="margin-top:46px;font-size:40px;opacity:.95">6 Bibles: King James, Catholic & more</div><div style="display:inline-block;margin-top:50px;background:#c8893a;color:#fff;font-weight:700;font-size:46px;padding:24px 44px;border-radius:999px;box-shadow:0 14px 40px rgba(0,0,0,.3)">askbibleanswers.com</div><div class="shadow" style="margin-top:26px;font-size:38px;opacity:.9">Free to start</div></div>` }
 ];
 
 (async () => {
