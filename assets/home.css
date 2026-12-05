@@ -1,0 +1,302 @@
+/* ==========================================================
+   AskBibleAnswers – warm home page (Today, mood, puzzle,
+   reading plan, prayer journal, sharing, dark mode)
+   ========================================================== */
+
+:root {
+    --bg-color: #faf6ef;
+    --card-bg: #ffffff;
+    --text-primary: #1f1a14;
+    --text-secondary: #6b6257;
+    --border-color: #ece4d6;
+    --accent-color: #0051ff;
+    --accent-soft: #e8efff;
+    --gold: #b7802a;
+    --gold-soft: #fbf0dc;
+    --wash: #f6f1e8;
+    --hero-top: #fde4bf;
+    --hero-mid: #fcefdc;
+    --serif: "Lora", Georgia, "Times New Roman", serif;
+    --shadow: 0 2px 14px rgba(80, 55, 20, 0.06);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-color: #15130f;
+        --card-bg: #211d18;
+        --text-primary: #f3ede3;
+        --text-secondary: #b5aa99;
+        --border-color: #352e25;
+        --accent-color: #5b8cff;
+        --accent-soft: #1e2a47;
+        --gold: #e0b15a;
+        --gold-soft: #3a2f1d;
+        --wash: #1b1814;
+        --hero-top: #3a2a16;
+        --hero-mid: #221c14;
+        --shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+    }
+}
+
+body { background: var(--bg-color); color: var(--text-primary); }
+
+/* ---------- Header ---------- */
+header { background: var(--card-bg) !important; border-bottom-color: var(--border-color) !important; }
+.header-center a, .sign-in, .logo { color: var(--text-primary) !important; }
+.header-right { align-items: center; }
+.header-right a { line-height: 1.2; display: inline-flex; align-items: center; }
+.sign-up-btn {
+    background: var(--accent-color) !important;
+    color: #fff !important;
+    font-weight: 600 !important;
+    padding: 8px 16px !important;
+    border-radius: 999px !important;
+}
+
+/* ---------- Hero ---------- */
+.warm-hero {
+    background: linear-gradient(180deg, var(--hero-top) 0%, var(--hero-mid) 55%, var(--bg-color) 100%);
+    padding: 26px 20px 6px;
+    margin: 0 0 4px;
+}
+.greeting {
+    font-family: var(--serif);
+    font-size: 17px;
+    color: var(--text-secondary);
+    margin: 0 0 8px;
+}
+.greeting strong { color: var(--text-primary); font-weight: 600; }
+.streak-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+}
+.streak-chip.lit { border-color: #f0b35a; }
+.streak-chip .streak-sub { font-weight: 500; color: var(--text-secondary); }
+.hero-title { font-family: var(--serif); font-weight: 600 !important; font-size: 32px !important; color: var(--text-primary); }
+.hero-subtitle { color: var(--text-secondary) !important; }
+.main-container { margin-top: 0 !important; }
+
+/* ---------- Ask box ---------- */
+#aiChatBox, #paywallBox, #encourageBox, .warm-card {
+    background: var(--card-bg) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 18px !important;
+    box-shadow: var(--shadow);
+    color: var(--text-primary);
+}
+#aiInput { background: var(--card-bg); color: var(--text-primary); }
+#aiClearBtn[hidden] { display: none; }
+.starter-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.starter-chips[hidden] { display: none; }
+.starter-chip, .follow-up-chip {
+    background: var(--wash) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-primary) !important;
+    border-radius: 999px !important;
+    padding: 8px 13px !important;
+    font-size: 13.5px !important;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+}
+.starter-chip:hover, .follow-up-chip:hover { border-color: var(--accent-color) !important; }
+.support-note { font-size: 13px; color: var(--text-secondary); margin: 14px 0 0; line-height: 1.5; }
+.support-btn {
+    display: inline-block; margin-top: 10px;
+    border: 1.5px solid var(--gold); color: var(--gold);
+    background: transparent; border-radius: 999px; padding: 8px 16px;
+    font-size: 14px; font-weight: 600; text-decoration: none; font-family: inherit;
+}
+
+/* ---------- Section headings ---------- */
+.section-title {
+    font-family: var(--serif);
+    font-weight: 600 !important;
+    font-size: 22px !important;
+    color: var(--text-primary);
+}
+.section-kicker { text-align: left; font-size: 13px; color: var(--text-secondary); margin: -14px 0 16px; }
+
+/* ---------- Generic warm card ---------- */
+.warm-card { padding: 22px 20px; text-align: left; margin-bottom: 40px; }
+.warm-card h3 { font-family: var(--serif); font-weight: 600; font-size: 21px; margin: 0 0 6px; }
+.card-label { font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; letter-spacing: 0.2px; }
+.btn-primary, .btn-ghost {
+    border-radius: 999px; padding: 10px 18px; font-size: 14.5px; font-weight: 600;
+    cursor: pointer; font-family: inherit; border: none;
+}
+.btn-primary { background: var(--accent-color); color: #fff; }
+.btn-ghost { background: transparent; color: var(--accent-color); border: 1.5px solid var(--border-color); }
+.btn-ghost:hover { border-color: var(--accent-color); }
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+
+/* ---------- Mood picker ---------- */
+.mood-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+.mood-btn {
+    background: var(--wash); border: 1.5px solid var(--border-color); color: var(--text-primary);
+    border-radius: 999px; padding: 9px 14px; font-size: 14.5px; cursor: pointer; font-family: inherit;
+}
+.mood-btn[aria-pressed="true"] { background: var(--gold-soft); border-color: var(--gold); font-weight: 600; }
+.mood-result { margin-top: 16px; }
+.mood-result[hidden] { display: none; }
+.mood-result p.mood-msg { font-size: 16px; line-height: 1.6; margin: 0 0 12px; }
+
+/* ---------- Verse (serif, like a printed Bible) ---------- */
+.verse-block {
+    margin: 0;
+    padding: 16px 18px;
+    background: var(--gold-soft);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 14px 14px 0;
+}
+.verse-block p { font-family: var(--serif); font-size: 18px; line-height: 1.6; margin: 0; }
+.verse-block cite { display: block; margin-top: 8px; font-style: normal; font-size: 13.5px; color: var(--text-secondary); font-weight: 600; }
+.passage-box, #encourageBox blockquote { font-family: var(--serif); }
+#encourageBox h3 { font-family: var(--serif); font-weight: 600; }
+#encourageBox blockquote { background: var(--gold-soft) !important; border-left-color: var(--gold) !important; }
+
+/* ---------- Today grid ---------- */
+.today-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 40px; text-align: left; }
+.today-card {
+    background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 18px;
+    padding: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column;
+}
+.today-card.wide { grid-column: 1 / -1; }
+.today-card h3 { font-family: var(--serif); font-weight: 600; font-size: 19px; margin: 0 0 10px; }
+.today-card .today-text { font-family: var(--serif); font-style: italic; color: var(--text-secondary); font-size: 16px; line-height: 1.6; margin: 0; }
+.today-card .btn-row { margin-top: auto; padding-top: 14px; }
+
+/* ---------- Mini word search ---------- */
+.ws-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.ws-grid {
+    display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px;
+    max-width: 360px; width: 100%; margin: 0 auto; user-select: none; touch-action: manipulation;
+}
+.ws-cell {
+    aspect-ratio: 1 / 1; display: grid; place-items: center;
+    background: var(--wash); border: 1px solid var(--border-color); border-radius: 8px;
+    font-weight: 700; font-size: 16px; color: var(--text-primary); cursor: pointer; font-family: inherit; padding: 0;
+}
+.ws-cell.sel { background: var(--accent-soft); border-color: var(--accent-color); }
+.ws-cell.found { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); }
+.ws-words { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.ws-word { font-size: 13.5px; font-weight: 600; letter-spacing: 0.5px; padding: 5px 10px; border-radius: 999px; background: var(--wash); border: 1px solid var(--border-color); }
+.ws-word.done { text-decoration: line-through; color: var(--gold); border-color: var(--gold); }
+.ws-status { text-align: center; font-size: 14px; color: var(--text-secondary); min-height: 1.4em; margin: 0; }
+.app-link {
+    display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+    background: var(--text-primary); color: var(--bg-color); border-radius: 12px; padding: 9px 14px;
+    font-size: 14px; font-weight: 600;
+}
+
+/* ---------- Reading plan ---------- */
+.plan-progress { height: 8px; background: var(--wash); border-radius: 999px; overflow: hidden; margin: 10px 0 6px; border: 1px solid var(--border-color); }
+.plan-progress > span { display: block; height: 100%; background: linear-gradient(90deg, #f0b35a, var(--gold)); width: 0; transition: width .3s; }
+.plan-meta { font-size: 13px; color: var(--text-secondary); margin: 0 0 14px; }
+.plan-today { background: var(--wash); border: 1px solid var(--border-color); border-radius: 14px; padding: 14px 16px; }
+.plan-today .plan-day { font-size: 12.5px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; }
+.plan-today .plan-title { font-family: var(--serif); font-size: 18px; font-weight: 600; margin: 4px 0 2px; }
+.plan-today a { color: var(--accent-color); font-weight: 600; text-decoration: none; }
+.plan-days { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.plan-dot {
+    width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600;
+    background: var(--wash); border: 1px solid var(--border-color); color: var(--text-secondary);
+}
+.plan-dot.done { background: var(--gold); border-color: var(--gold); color: #fff; }
+.plan-dot.today { border: 2px solid var(--accent-color); color: var(--text-primary); }
+
+/* ---------- Prayer journal ---------- */
+.pj-form { display: flex; gap: 8px; margin-top: 12px; }
+.pj-form input {
+    flex: 1; min-width: 0; border: 1.5px solid var(--border-color); border-radius: 12px; padding: 11px 13px;
+    font-size: 16px; font-family: inherit; background: var(--card-bg); color: var(--text-primary);
+}
+.pj-tabs { display: flex; gap: 6px; margin: 16px 0 10px; }
+.pj-tab { background: none; border: 1.5px solid var(--border-color); border-radius: 999px; padding: 6px 12px; font-size: 13.5px; cursor: pointer; color: var(--text-primary); font-family: inherit; }
+.pj-tab[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-color); font-weight: 600; }
+.pj-list { list-style: none; padding: 0; margin: 0; }
+.pj-item { display: flex; gap: 10px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--border-color); }
+.pj-item .pj-text { flex: 1; font-size: 15px; line-height: 1.5; }
+.pj-item .pj-date { display: block; font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; }
+.pj-item.answered .pj-text { color: var(--text-secondary); }
+.pj-act { background: none; border: none; color: var(--accent-color); font-size: 13px; cursor: pointer; padding: 2px 0; font-family: inherit; white-space: nowrap; }
+.pj-del { color: var(--text-secondary); }
+.pj-empty { font-size: 14px; color: var(--text-secondary); margin: 8px 0 0; }
+.pj-note { font-size: 12.5px; color: var(--text-secondary); margin: 10px 0 0; }
+
+/* ---------- Explore topics ---------- */
+.topics-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 14px !important; }
+.topic-card {
+    text-align: left !important; padding: 18px 16px !important; border-radius: 18px !important;
+    border: 1px solid var(--border-color) !important; box-shadow: var(--shadow) !important;
+    background: var(--tint, var(--card-bg)) !important;
+}
+.topic-icon { font-size: 26px !important; margin-bottom: 8px !important; }
+.topic-name { font-size: 16px !important; font-weight: 700 !important; color: var(--text-primary) !important; }
+.topic-desc { font-size: 13px; color: var(--text-secondary); margin-top: 3px; line-height: 1.4; }
+.tint-pray { --tint: #fdf1e2; } .tint-verses { --tint: #eef3ff; } .tint-questions { --tint: #f3eefc; }
+.tint-enc { --tint: #fdecef; } .tint-study { --tint: #eaf6ef; } .tint-puzzle { --tint: #fff6dc; }
+@media (prefers-color-scheme: dark) {
+    .tint-pray { --tint: #2b2218; } .tint-verses { --tint: #1c2232; } .tint-questions { --tint: #241e30; }
+    .tint-enc { --tint: #2e1c21; } .tint-study { --tint: #1a2a21; } .tint-puzzle { --tint: #2d2617; }
+}
+
+/* ---------- Q&A cards ---------- */
+.faq-card { background: var(--card-bg) !important; border-color: var(--border-color) !important; border-radius: 16px !important; }
+.faq-question { color: var(--accent-color) !important; }
+.faq-intro { color: var(--text-secondary) !important; }
+.passage-box { background: var(--gold-soft) !important; border-left-color: var(--gold) !important; color: var(--text-primary); line-height: 1.6; font-size: 15.5px !important; }
+.faq-followup { display: none; margin-top: 12px; }
+.faq-card.active .faq-followup { display: block; }
+.faq-followup button { background: none; border: 1.5px solid var(--border-color); color: var(--accent-color); border-radius: 999px; padding: 7px 13px; font-size: 13.5px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.see-all-wrap { margin: -30px 0 50px; text-align: center; }
+
+/* ---------- Share card ---------- */
+.share-card { text-align: center !important; }
+
+/* ---------- Footer ---------- */
+footer { background: var(--wash) !important; border-top-color: var(--border-color) !important; color: var(--text-primary) !important; }
+.footer-grid h4 { color: var(--text-primary) !important; }
+.footer-grid ul { line-height: 1.35 !important; }
+.footer-grid ul li { margin-bottom: 11px; }
+.footer-grid ul li a { color: var(--text-secondary) !important; }
+.footer-bottom { border-top-color: var(--border-color) !important; color: var(--text-secondary) !important; }
+.footer-bottom a { color: var(--accent-color); }
+
+/* ---------- Dark mode: inline styles written for light mode ---------- */
+@media (prefers-color-scheme: dark) {
+    #aiChatBox p[style*="color:#999"] { color: var(--text-secondary) !important; }
+    #aiMessages div[style*="#f2f4f8"] { background: #2b2620 !important; color: var(--text-primary) !important; }
+    #paywallBox button[style*="background:#fff"] { background: var(--card-bg) !important; color: var(--text-primary) !important; }
+    #encourageBox .enc-topic { background: var(--wash) !important; color: var(--text-primary) !important; }
+    #encourageBox .enc-topic[aria-pressed="true"] { background: var(--accent-soft) !important; }
+    #encourageBox .enc-msg { color: var(--text-primary) !important; }
+    #encourageBox textarea { background: var(--card-bg); color: var(--text-primary); }
+    .demo-open-btn { background: var(--card-bg) !important; color: var(--text-primary) !important; }
+    .auth-modal { background: var(--card-bg) !important; color: var(--text-primary); }
+    .auth-modal input:not([type="checkbox"]) { background: var(--wash); color: var(--text-primary); border-color: var(--border-color); }
+    #installBanner { background: var(--card-bg) !important; }
+    div[style*="Prayer of the Day"] { background: var(--card-bg) !important; }
+}
+
+/* ---------- Phone ---------- */
+@media (max-width: 700px) {
+    .warm-hero { padding: 18px 16px 4px; }
+    .hero-title { font-size: 27px !important; }
+    .today-grid { grid-template-columns: 1fr; }
+    .topics-grid { grid-template-columns: repeat(2, 1fr) !important; }
+    .faq-intro { display: block !important; }
+    .footer-grid ul li { margin-bottom: 12px; }
+    .ws-cell { font-size: 15px; }
+    .warm-card { padding: 20px 16px; }
+    .header-right a { font-size: 13px !important; }
+    .sign-up-btn { padding: 7px 14px !important; }
+}

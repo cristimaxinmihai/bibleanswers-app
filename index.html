@@ -10,7 +10,13 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="manifest" href="/manifest.json">
 <meta name="apple-mobile-web-app-title" content="AskBibleAnswers">
-<meta name="theme-color" content="#0051ff">
+<meta name="theme-color" content="#fde4bf" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15130f" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<!-- Smart App Banner (iPhone/iPad Safari only). Replace APP_ID with the number from the App Store link of
+     "Bible Word Search: Daily Verse" (apps.apple.com/.../idNNNNNNNNNN) and remove the comment marks.
+<meta name="apple-itunes-app" content="app-id=APP_ID">
+-->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="AskBibleAnswers">
     <meta property="og:title" content="AskBibleAnswers - Grow Your Faith Daily">
@@ -468,6 +474,10 @@ body {
   padding-right: env(safe-area-inset-right);
 }
     </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/home.css">
 </head>
 <body>
 
@@ -499,6 +509,10 @@ body {
 
             <div class="auth-message" id="authMessage"></div>
 
+            <div id="firstNameRow">
+                <label for="authFirstName">First name <span style="font-weight:400;color:#888;">(optional, so we can greet you)</span></label>
+                <input type="text" id="authFirstName" autocomplete="given-name" maxlength="30" placeholder="Your first name">
+            </div>
             <label for="authEmail">Email</label>
             <input type="email" id="authEmail" autocomplete="email" placeholder="you@example.com" onkeydown="if(event.key==='Enter') handleAuthSubmit()">
 
@@ -520,9 +534,15 @@ body {
         </div>
     </div>
 
+    <div class="warm-hero">
+        <div class="main-container" style="margin-bottom:0;">
+            <p class="greeting" id="greeting">Welcome</p>
+            <div class="streak-chip" id="streakChip">🌱 Start your streak</div>
+            <h1 class="hero-title">Grow Your Faith Daily</h1>
+            <p class="hero-subtitle">Find peace, answers, and support through God's Word.</p>
+        </div>
+    </div>
     <div class="main-container">
-        <h1 class="hero-title">Grow Your Faith Daily</h1>
-        <p class="hero-subtitle">Find peace, answers, and support through God's Word.</p>
         <button type="button" id="demoOpenBtn" class="demo-open-btn" onclick="openDemoVideo()"><span class="demo-play">&#9654;</span> See how it works <span class="demo-len">50 sec</span></button>
         <div id="demoOverlay" class="demo-overlay" onclick="if (event.target === this) closeDemoVideo()" hidden>
             <button type="button" class="demo-close" onclick="closeDemoVideo()" aria-label="Close video">&times;</button>
@@ -555,7 +575,7 @@ body {
         <div id="aiChatBox" style="background:#fff;border:1px solid var(--border-color);border-radius:14px;padding:20px;margin-bottom:50px;text-align:left;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                 <span id="aiUsageCount" style="font-size:12px;color:#888;"></span>
-                <button onclick="clearAiChat()" style="background:none;border:none;color:var(--accent-color);font-size:13px;cursor:pointer;text-decoration:underline;padding:0;">Clear</button>
+                <button id="aiClearBtn" hidden onclick="clearAiChat()" style="background:none;border:none;color:var(--accent-color);font-size:13px;cursor:pointer;text-decoration:underline;padding:0;">Clear</button>
             </div>
             <div id="aiMessages" style="max-height:320px;overflow-y:auto;margin-bottom:14px;"></div>
             <div id="followUpChips" style="display:none;flex-wrap:wrap;gap:8px;margin-bottom:12px;"></div>
@@ -563,6 +583,7 @@ body {
                 <input type="text" id="aiInput" placeholder="Why does God allow pain?" style="flex:1;border:2px solid var(--accent-color);border-radius:24px;padding:14px 18px;font-size:16px;outline:none;box-shadow:0 2px 10px rgba(0,81,255,0.15);" onkeydown="if(event.key==='Enter') sendAiQuestion()">
                 <button onclick="sendAiQuestion()" style="background:var(--accent-color);color:#fff;border:none;border-radius:50%;width:40px;height:40px;font-size:16px;cursor:pointer;flex-shrink:0;">→</button>
             </div>
+            <div class="starter-chips" id="starterChips" aria-label="Suggested questions"></div>
             <p style="color:#999;font-size:12px;margin-top:10px;margin-bottom:0;">AI-generated answers. Please weigh them against Scripture and pastoral guidance.</p>
         </div>
         <script>
@@ -593,6 +614,65 @@ body {
             </div>
             <p style="font-size:12.5px;color:var(--text-secondary);margin:0 0 14px;">No charge today · Cancel anytime · Secure checkout by Stripe</p>
             <p id="paywallFreeNote" style="font-size:13px;color:var(--text-secondary);margin:0;">Not now? You still get 1 free question every day.</p>
+            <p class="support-note" id="supportNote">Subscriptions and support keep AskBibleAnswers free for everyone. The daily verse, prayers, puzzle and reading plans will always be free.</p>
+            <a class="support-btn" id="supportBtn" href="#" target="_blank" rel="noopener" hidden>💛 Support AskBibleAnswers</a>
+        </div>
+
+        <!-- What's on your heart today? (free, no account) -->
+        <div class="warm-card" id="moodCard">
+            <div class="card-label">💛 For you, right now</div>
+            <h3>What’s on your heart today?</h3>
+            <p style="margin:0;color:var(--text-secondary);font-size:15px;line-height:1.5;">Choose what fits, and receive a word from Scripture. No account needed.</p>
+            <div class="mood-grid" id="moodGrid"></div>
+            <div class="mood-result" id="moodResult" hidden aria-live="polite">
+                <p class="mood-msg" id="moodMsg"></p>
+                <blockquote class="verse-block"><p id="moodVerse"></p><cite id="moodRef"></cite></blockquote>
+                <div class="btn-row">
+                    <button type="button" class="btn-primary" id="moodAskBtn">Talk it through</button>
+                    <button type="button" class="btn-ghost" id="moodEncBtn">Get this every morning</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TODAY -->
+        <div class="section-title">Today</div>
+        <div class="today-grid">
+            <div class="today-card wide" id="todayVerseCard">
+                <div class="card-label">📖 Verse of the Day</div>
+                <blockquote class="verse-block"><p id="todayVerseText"></p><cite id="todayVerseRef"></cite></blockquote>
+                <div class="btn-row">
+                    <button type="button" class="btn-primary" id="askVerseBtn">What does it mean for me?</button>
+                    <button type="button" class="btn-ghost" id="shareVerseBtn">Share as picture</button>
+                </div>
+            </div>
+            <div class="today-card">
+                <div class="card-label">🙏 Prayer of the Day</div>
+                <h3 id="todayPrayerTitle"></h3>
+                <p class="today-text" id="todayPrayerText"></p>
+                <div class="btn-row"><button type="button" class="btn-ghost" id="prayedBtn">I prayed this</button></div>
+            </div>
+            <div class="today-card">
+                <div class="card-label">📅 Reading Plan</div>
+                <h3 id="planTitle"></h3>
+                <p class="plan-meta" id="planSub" style="margin:0;"></p>
+                <div class="plan-progress"><span id="planBar"></span></div>
+                <p class="plan-meta" id="planMeta"></p>
+                <div class="plan-today" id="planToday"></div>
+                <div class="btn-row"><button type="button" class="btn-primary" id="planDoneBtn">Mark today as read</button></div>
+                <div class="plan-days" id="planDays"></div>
+            </div>
+            <div class="today-card wide" id="wsCard">
+                <div class="card-label">🧩 Daily Puzzle</div>
+                <h3>Find today’s Bible words</h3>
+                <div class="ws-wrap">
+                    <div class="ws-words" id="wsWords"></div>
+                    <div class="ws-grid" id="wsGrid" role="grid" aria-label="Word search puzzle"></div>
+                    <p class="ws-status" id="wsStatus" aria-live="polite"></p>
+                </div>
+                <div class="btn-row" style="justify-content:center;">
+                    <a class="app-link" id="wsAppLink" href="#" target="_blank" rel="noopener">📲 Play more in Bible Word Search: Daily Verse</a>
+                </div>
+            </div>
         </div>
 
         <!-- Daily encouragement -->
@@ -656,34 +736,54 @@ body {
             <p id="encLoading" class="enc-sub" hidden style="margin:0;">Preparing your encouragement…</p>
         </div>
 
-        <div class="section-title">Explore Topics</div>
-        <div class="topics-grid">
-            <div class="topic-card" onclick="searchAndRun('pray')">
-                <div class="topic-icon">🙏</div>
-                <div class="topic-name">Pray</div>
+        <!-- PRAYER JOURNAL -->
+        <div class="warm-card" id="journalCard">
+            <div class="card-label">📝 My Prayer Journal</div>
+            <h3>What are you praying for?</h3>
+            <form class="pj-form" id="pjForm">
+                <input type="text" id="pjInput" maxlength="280" placeholder="For example: my mom’s surgery on Friday" aria-label="Prayer request">
+                <button type="submit" class="btn-primary">Add</button>
+            </form>
+            <div class="pj-tabs">
+                <button type="button" class="pj-tab" id="pjTabOpen" aria-pressed="true">Praying for</button>
+                <button type="button" class="pj-tab" id="pjTabAnswered" aria-pressed="false">My Answered Prayers</button>
             </div>
-            <div class="topic-card" onclick="searchAndRun('verses')">
-                <div class="topic-icon">📖</div>
-                <div class="topic-name">Verses</div>
-            </div>
-            <div class="topic-card" onclick="searchAndRun('questions')">
-                <div class="topic-icon">❓</div>
-                <div class="topic-name">Questions</div>
-            </div>
-            <div class="topic-card" onclick="searchAndRun('encouragement')">
-                <div class="topic-icon">❤️</div>
-                <div class="topic-name">Encouragement</div>
-            </div>
-            <div class="topic-card" onclick="searchAndRun('study')">
-                <div class="topic-icon">📚</div>
-                <div class="topic-name">Study</div>
-            </div>
+            <ul class="pj-list" id="pjList"></ul>
+            <p class="pj-note">🔒 Private: saved only on this device, never sent to us.</p>
         </div>
 
-        <div style="background:#fff;border:1px solid var(--border-color);border-radius:14px;padding:24px;margin-bottom:40px;text-align:center;">
-            <div style="font-size:13px;color:var(--text-secondary);margin-bottom:6px;">🙏 Prayer of the Day</div>
-            <h3 id="dailyPrayerTitle" style="margin:0 0 10px;font-size:20px;"></h3>
-            <p id="dailyPrayerText" style="color:var(--text-secondary);font-size:14.5px;font-style:italic;margin:0;"></p>
+        <div class="section-title">Explore Topics</div>
+        <div class="topics-grid">
+            <div class="topic-card tint-pray" onclick="searchAndRun('pray')">
+                <div class="topic-icon">🙏</div>
+                <div class="topic-name">Pray</div>
+                <div class="topic-desc">Learn to pray, in any season</div>
+            </div>
+            <div class="topic-card tint-verses" onclick="searchAndRun('verses')">
+                <div class="topic-icon">📖</div>
+                <div class="topic-name">Verses</div>
+                <div class="topic-desc">Scripture on love, hope, money and more</div>
+            </div>
+            <div class="topic-card tint-questions" onclick="searchAndRun('questions')">
+                <div class="topic-icon">❓</div>
+                <div class="topic-name">Questions</div>
+                <div class="topic-desc">Honest answers to hard questions</div>
+            </div>
+            <div class="topic-card tint-enc" onclick="searchAndRun('encouragement')">
+                <div class="topic-icon">❤️</div>
+                <div class="topic-name">Encouragement</div>
+                <div class="topic-desc">Comfort for worry and heavy days</div>
+            </div>
+            <div class="topic-card tint-study" onclick="searchAndRun('study')">
+                <div class="topic-icon">📚</div>
+                <div class="topic-name">Study</div>
+                <div class="topic-desc">Faith, people and stories of the Bible</div>
+            </div>
+            <div class="topic-card tint-puzzle" onclick="document.getElementById('wsCard').scrollIntoView({behavior:'smooth',block:'start'})">
+                <div class="topic-icon">🧩</div>
+                <div class="topic-name">Daily Puzzle</div>
+                <div class="topic-desc">A new Bible word search every day</div>
+            </div>
         </div>
 
         <div class="section-title">Prayers</div>
@@ -691,6 +791,18 @@ body {
 
         <div class="section-title">Common Questions & Answers</div>
         <div id="faqContainer" class="faq-container"></div>
+        <div class="see-all-wrap"><button type="button" class="btn-ghost" id="seeAllFaqsBtn" onclick="renderFaqs(faqsData)">See all questions</button></div>
+
+        <!-- Share -->
+        <div class="warm-card share-card">
+            <div class="card-label">🤝 Share the blessing</div>
+            <h3>Know someone who needs a word of hope?</h3>
+            <p style="margin:0;color:var(--text-secondary);font-size:15px;line-height:1.5;">AskBibleAnswers is free to start. Send it to a friend, or to your pastor for your church family.</p>
+            <div class="btn-row" style="justify-content:center;">
+                <button type="button" class="btn-primary" id="shareFriendBtn">Invite a friend</button>
+                <button type="button" class="btn-ghost" id="sharePastorBtn">Share with your pastor</button>
+            </div>
+        </div>
     </div>
 
     <footer>
@@ -828,6 +940,7 @@ body {
                 : 'Sign in to pick up where you left off.';
             document.getElementById('authSubmitBtn').textContent = isSignUp ? 'Create account' : 'Sign in';
                         document.getElementById('dailyEmailRow').style.display = isSignUp ? 'flex' : 'none';
+            document.getElementById('firstNameRow').style.display = isSignUp ? 'block' : 'none';
 
             document.getElementById('authPassword').setAttribute('autocomplete', isSignUp ? 'new-password' : 'current-password');
             document.getElementById('authSwitch').innerHTML = isSignUp
@@ -880,7 +993,8 @@ body {
 
             try {
                 if (authMode === 'signup') {
-                    const { data, error } = await sb.auth.signUp({ email, password });
+                    const firstName = (document.getElementById('authFirstName').value || '').trim().slice(0, 30);
+                    const { data, error } = await sb.auth.signUp({ email, password, options: firstName ? { data: { first_name: firstName } } : undefined });
                                             if (!error && data?.user?.id && document.getElementById('dailyEmailOptIn').checked) {
                             await sb.from('profiles').update({ daily_email: true }).eq('id', data.user.id);
                         }
@@ -1315,7 +1429,7 @@ body {
         const footerLinks = {
             footerBibleVerses: ["About Love", "About Relationships", "About Marriage", "About Family", "About Money", "About Trust", "About Pride", "About Life", "About Hope", "About Peace", "About Heaven", "About Self Love"],
             footerBibleLessons: ["Biblically Accurate Demons", "Biblically Accurate Angels", "Church Anniversary Themes", "New Month Prayers", "Psalm 45:2 Meaning", "Seven Deadly Sins", "Is Vaping a Sin?", "Was Goliath Nephilim?", "Prayers for Good Luck", "Women of the Bible", "Old Testament vs New Testament"],
-            footerTopQuestions: ["Is Getting Tattoos a Sin?", "What about Lust?", "How to Manage Anxiety", "Who Created God?", "Romantic vs Gods Love", "Love vs Other Spiritualities", "Is Watching Porn a Sin?", "Husbands & Wives Roles?", "What about Dating?", "How do I overcome Lust?", "What is faith?", "Is Masturbation a Sin?"],
+            footerTopQuestions: ["Is Getting Tattoos a Sin?", "How to Manage Anxiety", "Who Created God?", "Romantic vs Gods Love", "Love vs Other Spiritualities", "Husbands & Wives Roles?", "What about Dating?", "How do I overcome Lust?", "What is faith?"],
             footerExplore: [
                 "Bible Verse of the Day",
                 "All Bible Lessons",
@@ -1350,19 +1464,31 @@ body {
                 return;
             }
             container.innerHTML = list.map((faq, i) => `
-                <div class="faq-card" id="faq-${i}" onclick="askFaq(${i})">
+                <div class="faq-card" id="faq-${i}" onclick="toggleFaq(${i})">
                     <div class="faq-question">
                         <span>${faq.question}</span>
                         <span class="chevron">▾</span>
                     </div>
                     <div class="faq-intro">${faq.answer}</div>
-                    <div class="passage-box"><strong>${faq.verse}</strong> — ${faq.verseText}</div>
+                    <div class="passage-box">“${faq.verseText}”<br><strong style="font-family:inherit;font-size:13.5px;">${faq.verse} (KJV)</strong></div>
+                    <div class="faq-followup"><button type="button" onclick="event.stopPropagation(); askFaq(${i})">Ask a follow-up question →</button></div>
                 </div>
             `).join('');
+            const seeAll = document.getElementById('seeAllFaqsBtn');
+            if (seeAll) seeAll.parentNode.style.display = list.length < faqsData.length ? '' : 'none';
         }
 
         function toggleFaq(i) {
-            document.getElementById('faq-' + i).classList.toggle('active');
+            const card = document.getElementById('faq-' + i);
+            card.classList.toggle('active');
+            if (card.classList.contains('active') && window.markActive) markActive();
+        }
+
+        // The home page opens with a short list of gentle, popular questions.
+        // Every answer is still reachable through search, topics and "See all".
+        const HOME_FAQS = ["How can I start praying effectively?", "How to Manage Anxiety", "What is faith?", "What does the Bible say about hope?", "Who created God?", "What does the Bible say about heaven?"];
+        function renderHomeFaqs() {
+            renderFaqs(HOME_FAQS.map(q => faqsData.find(f => f.question === q)).filter(Boolean));
         }
 
         // ---- RENDER PRAYERS ----
@@ -1372,9 +1498,7 @@ body {
         }
 
         function renderDailyPrayer() {
-            const p = getDailyPrayer();
-            document.getElementById('dailyPrayerTitle').textContent = p.title;
-            document.getElementById('dailyPrayerText').textContent = p.text;
+            // Shown in the "Today" section by /assets/home.js.
         }
 
         function renderPrayers(list) {
@@ -1422,7 +1546,7 @@ body {
         }
 
         function clearFilter() {
-            renderFaqs(faqsData);
+            renderHomeFaqs();
         }
 
         // ---- AI CHAT (calls our secure backend, never exposes any API key) ----
@@ -1789,6 +1913,7 @@ if (!clientId) { clientId = (crypto.randomUUID ? crypto.randomUUID() : String(Da
                 saveChatMessage('user', question);
                 saveChatMessage('assistant', data.text);
                 if (window.fbq) fbq('trackCustom', 'AskedQuestion');
+                if (window.markActive) markActive();
 
                 // The server already counted this one; keep the page in step.
                 accountState.questionsUsedToday += 1;
@@ -1808,7 +1933,7 @@ if (!clientId) { clientId = (crypto.randomUUID ? crypto.randomUUID() : String(Da
 
         async function sendPasswordReset() { const email = (document.getElementById('authEmail').value || '').trim(); if (!email) { setAuthMessage('Enter your email above, then tap "Forgot password?" again.', 'error'); return; } const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: 'https://askbibleanswers.com/' }); if (error) { setAuthMessage(error.message, 'error'); } else { setAuthMessage('Check your email for a link to reset your password.', 'success'); } } async function handlePasswordRecovery() { const pw = window.prompt('Enter your new password (at least 6 characters):'); if (!pw) return; if (pw.length < 6) { alert('Password must be at least 6 characters.'); return; } const { error } = await sb.auth.updateUser({ password: pw }); alert(error ? 'Could not update password: ' + error.message : 'Your password has been updated.'); } // ---- INIT ----
         renderFooter();
-        renderFaqs(faqsData);
+        renderHomeFaqs();
         renderPrayers(prayersData);
         renderDailyPrayer();
         updateUsageDisplay();
@@ -2102,5 +2227,6 @@ if (!clientId) { clientId = (crypto.randomUUID ? crypto.randomUUID() : String(Da
         if (location.hash === '#encourageBox') setTimeout(() => $('encourageBox').scrollIntoView({ block: 'start' }), 600);
     })();
     </script>
+    <script src="/assets/home.js" defer></script>
 </body>
 </html>
