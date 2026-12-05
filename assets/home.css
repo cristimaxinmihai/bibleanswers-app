@@ -416,3 +416,8 @@ footer { background: var(--wash) !important; border-top-color: var(--border-colo
     .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
     .reveal.in { opacity: 1; transform: none; }
 }
+
+/* Welcome-back follow-up + listen buttons */
+.followup-card { border-color: var(--gold) !important; background: var(--gold-soft) !important; margin-bottom: 20px !important; }
+.followup-text { font-family: var(--serif); font-size: 17px; line-height: 1.55; margin: 0; }
+.listen-btn { margin-left: 0; }
