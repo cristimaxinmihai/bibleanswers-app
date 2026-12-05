@@ -534,6 +534,12 @@ body {
 
     <div class="warm-hero photo-hero" role="img" aria-label="Sunrise over misty hills">
         <div class="main-container" style="margin-bottom:0;">
+            <label class="bible-pick" title="Choose your Bible">
+                <span aria-hidden="true">📖</span> <span id="bibleLabel">KJV</span> <span class="bible-caret" aria-hidden="true">▾</span>
+                <select id="bibleSelect" aria-label="Choose your Bible translation">
+                    <option value="kjv">King James Version</option>
+                </select>
+            </label>
             <p class="greeting" id="greeting">Welcome</p>
             <div class="streak-chip" id="streakChip">🌱 Start your streak</div>
             <h1 class="hero-title">Grow Your Faith Daily</h1>
@@ -1936,7 +1942,7 @@ if (!clientId) { clientId = (crypto.randomUUID ? crypto.randomUUID() : String(Da
                         ...(accessToken ? { 'Authorization': 'Bearer ' + accessToken } : {}),
                     },
                     // Only the recent history travels, so a long session stays cheap.
-                    body: JSON.stringify({ messages: aiConversation.slice(-HISTORY_LIMIT) , clientId: clientId, platform: window.Capacitor ? 'ios' : 'web' }),
+                    body: JSON.stringify({ messages: aiConversation.slice(-HISTORY_LIMIT) , clientId: clientId, platform: window.Capacitor ? 'ios' : 'web', translation: window.abaBible ? window.abaBible() : 'kjv' }),
                 });
                 const data = await response.json();
                 document.getElementById(loadingId)?.remove();
@@ -2221,12 +2227,16 @@ if (!clientId) { clientId = (crypto.randomUUID ? crypto.randomUUID() : String(Da
             show('encForm');
         }
 
+        window.abaEncRefresh = () => { if (state.today) renderToday(); };
         function renderToday() {
             const t = state.today;
             if (!t) { show('encIntro'); return; }
             $('encMessage').textContent = t.message;
-            $('encVerse').textContent = '“' + t.verse_text + '”';
-            $('encRef').textContent = '— ' + t.verse_ref + ' (KJV)';
+            const setV = (text, ref, label) => {
+                $('encVerse').textContent = '“' + text + '”';
+                $('encRef').textContent = '— ' + ref + ' (' + label + ')';
+            };
+            if (window.abaBibleVerse) window.abaBibleVerse(t.verse_ref, t.verse_text, setV); else setV(t.verse_text, t.verse_ref, 'KJV');
             $('encEmailNote').textContent = state.profile && state.profile.email_enabled ? 'Also sent to your email each morning.' : '';
             $('encError2').textContent = '';
             show('encToday');

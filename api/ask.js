@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import { getVerse, pickBible, BIBLES } from './_bible.js';
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -14,6 +15,7 @@ export default async function handler(req, res) {
   }
 
   const { messages, clientId, platform } = req.body;
+  const bible = pickBible(req.body.translation);
 
   if (!messages || !Array.isArray(messages)) {
     return res.status(400).json({ error: 'Invalid messages' });
@@ -138,7 +140,9 @@ export default async function handler(req, res) {
   // (with "my", "I am"...) are never saved or served from the cache.
   const firstQuestion = messages.length === 1 && messages[0] && messages[0].role === 'user' && typeof messages[0].content === 'string'
     ? messages[0].content : '';
-  const cacheKey = cacheKeyFor(firstQuestion);
+  // Answers are saved with [[reference]] markers and filled in per Bible, so one saved answer serves every translation.
+  const baseKey = cacheKeyFor(firstQuestion);
+  const cacheKey = baseKey ? 'v2|' + (bible === 'dra' ? 'dra|' : '') + baseKey : null;
   const cacheHeaders = { apikey: SERVICE_KEY, Authorization: 'Bearer ' + SERVICE_KEY, 'Content-Type': 'application/json' };
   let cachedText = null;
   if (cacheKey) {
@@ -165,8 +169,7 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         model: 'claude-sonnet-4-6',
         max_tokens: 400,
-        system:
-          "You are BibleAnswers. Reply in the same language the user wrote in. Always quote the Bible verse itself in English, King James Version, then explain it in the user's language, and always give the reference in English (book chapter:verse), never translated into the user's language. Never translate a verse yourself and never quote a modern non-English translation. Write plain text only: no Markdown headings and no # characters. Answer briefly (2-4 sentences) with compassion, referencing one specific Bible verse (book chapter:verse) that supports your answer. Speak warmly and personally, like a kind pastor talking with one person, not like an encyclopedia: address the reader as \"you\" and acknowledge how they may feel when the question carries hurt or worry. When the question is personal (worry, grief, guilt, loneliness, family, health, money), close with a one-sentence prayer for the reader that begins with \"Lord,\". For purely factual questions, skip the prayer. If someone writes about wanting to harm themselves or being in danger, gently urge them to call or text 988 (in the US) or local emergency services right away, and to reach out to someone they trust.",
+        system: systemPrompt(bible),
         messages: messages,
       }),
     });
@@ -215,7 +218,8 @@ export default async function handler(req, res) {
         body: JSON.stringify({ questions_used_today: used + 1, questions_day: today })
       });
     }
-    return res.status(200).json({ text });
+    text = await fillVerses(text, bible);
+    return res.status(200).json({ text, bible: BIBLES[bible].label });
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
@@ -231,3 +235,30 @@ function cacheKeyFor(q) {
   return t;
 }
 
+function systemPrompt(bible) {
+  const catholic = bible === 'dra';
+  return "You are BibleAnswers. Reply in the same language the user wrote in. " +
+    "Reference one specific Bible verse (or a short passage of at most 4 verses) that supports your answer. " +
+    "Put it on its own line, written only as its English reference inside double square brackets, for example [[John 3:16]] or [[Psalm 23:1-3]]. " +
+    "The verse words are filled in automatically from the reader's own Bible, so never write out the verse text yourself and never translate it. " +
+    "Always use the standard English book names and the usual Protestant chapter and verse numbering (for example Psalm 23, not Psalm 22). " +
+    (catholic
+      ? "The reader uses the Catholic Douay-Rheims Bible: answer in harmony with Catholic teaching, and you may cite Tobit, Judith, Wisdom, Sirach, Baruch and 1-2 Maccabees. "
+      : "Cite only books of the 66-book Bible, and do not take sides between denominations. ") +
+    "Write plain text only: no Markdown headings and no # characters. Answer briefly (2-4 sentences besides the verse) with compassion. " +
+    "Speak warmly and personally, like a kind pastor talking with one person, not like an encyclopedia: address the reader as \"you\" and acknowledge how they may feel when the question carries hurt or worry. " +
+    "When the question is personal (worry, grief, guilt, loneliness, family, health, money), close with a one-sentence prayer for the reader that begins with \"Lord,\". For purely factual questions, skip the prayer. " +
+    "If someone writes about wanting to harm themselves or being in danger, gently urge them to call or text 988 (in the US) or local emergency services right away, and to reach out to someone they trust.";
+}
+
+// Replace each [[Book c:v]] marker with the exact verse text from the reader's Bible.
+async function fillVerses(text, bible) {
+  const refs = [];
+  text.replace(/\[\[([^\]\n]{3,60})\]\]/g, (m, r) => { if (refs.indexOf(r) < 0 && refs.length < 3) refs.push(r); return m; });
+  const found = {};
+  await Promise.all(refs.map(async (r) => { found[r] = await getVerse(r, bible).catch(() => null); }));
+  return text.replace(/\[\[([^\]\n]{3,60})\]\]/g, (m, r) => {
+    const v = found[r];
+    return v ? '\u201c' + v.text + '\u201d \u2014 ' + v.ref + ' (' + v.label + ')' : r.trim();
+  });
+}

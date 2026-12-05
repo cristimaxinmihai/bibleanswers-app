@@ -30,7 +30,7 @@
     }
     function save(key, value) {
         try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
-        if (window.abaSyncSoon && /^aba(Streak|Plan-|PrayerJournal|Log|Quiz-|WallBlocked)/.test(key)) window.abaSyncSoon();
+        if (window.abaSyncSoon && /^aba(Streak|Plan-|PrayerJournal|Log|Quiz-|WallBlocked|Bible$)/.test(key)) window.abaSyncSoon();
     }
     function esc(s) {
         return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -161,11 +161,75 @@
     }
 
     // =========================================================
+    // BIBLE CHOICE: five public-domain Bibles. Verse cards show the
+    // chosen one; the KJV text written in this file is the fallback.
+    // =========================================================
+    var BIBLES = [
+        ['kjv', 'KJV', 'King James Version'],
+        ['bsb', 'BSB', 'Berean Standard Bible (modern)'],
+        ['web', 'WEB', 'World English Bible (modern)'],
+        ['asv', 'ASV', 'American Standard Version (1901)'],
+        ['dra', 'Douay-Rheims', 'Douay-Rheims (Catholic)']
+    ];
+    function getBible() {
+        var b = load('abaBible', 'kjv');
+        return BIBLES.some(function (x) { return x[0] === b; }) ? b : 'kjv';
+    }
+    window.abaBible = getBible;
+    var verseCache = load('abaVerseCache', {});
+    // cb(text, ref, label) runs once with the KJV text, then again if another Bible's text arrives.
+    function bibleVerse(ref, kjvText, cb) {
+        var t = getBible();
+        cb(kjvText, ref, 'KJV');
+        if (t === 'kjv') return;
+        var key = t + '|' + ref;
+        var hit = verseCache[key];
+        if (hit) { cb(hit.text, hit.ref, hit.label); return; }
+        fetch('https://askbibleanswers.com/api/verse?t=' + t + '&ref=' + encodeURIComponent(ref))
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (v) {
+                if (!v || !v.text || getBible() !== t) return;
+                verseCache[key] = v;
+                var keys = Object.keys(verseCache);
+                if (keys.length > 80) delete verseCache[keys[0]];
+                try { localStorage.setItem('abaVerseCache', JSON.stringify(verseCache)); } catch (e) {}
+                cb(v.text, v.ref, v.label);
+            }).catch(function () {});
+    }
+    window.abaBibleVerse = bibleVerse;
+    var bibleListeners = [];
+    function onBibleChange(fn) { bibleListeners.push(fn); }
+    function setupBiblePicker() {
+        var sel = $('bibleSelect');
+        if (!sel) return;
+        sel.innerHTML = BIBLES.map(function (b) { return '<option value="' + b[0] + '">' + esc(b[2]) + '</option>'; }).join('');
+        var show = function () {
+            var t = getBible();
+            sel.value = t;
+            var b = BIBLES.filter(function (x) { return x[0] === t; })[0];
+            var lab = $('bibleLabel');
+            if (lab) lab.textContent = b[1];
+        };
+        show();
+        sel.addEventListener('change', function () {
+            save('abaBible', sel.value);
+            show();
+            bibleListeners.forEach(function (fn) { try { fn(); } catch (e) {} });
+            if (window.gtag) gtag('event', 'bible_pick', { bible: sel.value });
+        });
+        window.abaBibleRefresh = show;
+    }
+
+    // =========================================================
     // TODAY: verse, prayer, puzzle, encouragement
     // =========================================================
+    var shownVerse = null;
     function renderToday() {
-        $('todayVerseText').textContent = '“' + todayVerse[1] + '”';
-        $('todayVerseRef').textContent = todayVerse[0] + ' (KJV)';
+        bibleVerse(todayVerse[0], todayVerse[1], function (text, ref, label) {
+            shownVerse = { text: text, ref: ref, label: label };
+            $('todayVerseText').textContent = '“' + text + '”';
+            $('todayVerseRef').textContent = ref + ' (' + label + ')';
+        });
         var p = typeof getDailyPrayer === 'function' ? getDailyPrayer() : null;
         if (p) {
             $('todayPrayerTitle').textContent = p.title;
@@ -196,15 +260,16 @@
         ctx.beginPath(); ctx.arc(W / 2, 250, 150, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#3a2a16';
         ctx.textAlign = 'center';
-        var size = todayVerse[1].length > 170 ? 46 : todayVerse[1].length > 110 ? 54 : 62;
+        var sv = shownVerse || { text: todayVerse[1], ref: todayVerse[0], label: 'KJV' };
+        var size = sv.text.length > 230 ? 40 : sv.text.length > 170 ? 46 : sv.text.length > 110 ? 54 : 62;
         ctx.font = '600 ' + size + 'px Lora, Georgia, serif';
-        var lines = wrapLines(ctx, '“' + todayVerse[1] + '”', W - 200);
+        var lines = wrapLines(ctx, '“' + sv.text + '”', W - 200);
         var lh = size * 1.42;
         var y = H / 2 - (lines.length * lh) / 2 + size * 0.4;
         lines.forEach(function (l, i) { ctx.fillText(l, W / 2, y + i * lh); });
         ctx.font = '600 38px Lora, Georgia, serif';
         ctx.fillStyle = '#9a6a1f';
-        ctx.fillText(todayVerse[0] + ' (KJV)', W / 2, y + lines.length * lh + 50);
+        ctx.fillText(sv.ref + ' (' + sv.label + ')', W / 2, y + lines.length * lh + 50);
         ctx.font = '500 32px -apple-system, Segoe UI, Roboto, sans-serif';
         ctx.fillStyle = '#6b5a44';
         ctx.fillText('askbibleanswers.com', W / 2, H - 80);
@@ -244,6 +309,14 @@
         { key: 'grateful', label: '🙏 Grateful', ref: 'Psalm 118:24', verse: 'This is the day which the LORD hath made; we will rejoice and be glad in it.', msg: 'What a gift to notice God’s goodness today. Thank Him by name for one thing, and carry that joy into someone else’s day.' },
         { key: 'hopeful', label: '🌅 Hopeful', ref: 'Romans 15:13', verse: 'Now the God of hope fill you with all joy and peace in believing, that ye may abound in hope, through the power of the Holy Ghost.', msg: 'Hold on to that hope. It is not wishful thinking; it rests on a God who keeps His promises.' }
     ];
+    var lastMood = null;
+    function showMoodVerse() {
+        if (!lastMood) return;
+        bibleVerse(lastMood.ref, lastMood.verse, function (text, ref, label) {
+            $('moodVerse').textContent = '“' + text + '”';
+            $('moodRef').textContent = ref + ' (' + label + ')';
+        });
+    }
     function renderMoods() {
         var grid = $('moodGrid');
         if (!grid) return;
@@ -256,8 +329,8 @@
             grid.querySelectorAll('.mood-btn').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
             var m = MOODS.filter(function (x) { return x.key === b.dataset.mood; })[0];
             $('moodMsg').textContent = m.msg;
-            $('moodVerse').textContent = '“' + m.verse + '”';
-            $('moodRef').textContent = m.ref + ' (KJV)';
+            lastMood = m;
+            showMoodVerse();
             $('moodResult').hidden = false;
             $('moodAskBtn').dataset.q = 'I feel ' + b.textContent.replace(/^[^A-Za-z]+/, '').toLowerCase() + '. What does the Bible say to me?';
             markActive('mood');
@@ -851,6 +924,14 @@
     // =========================================================
     // DAILY DEVOTIONAL (same for everyone, written once a day)
     // =========================================================
+    var lastDevo = null;
+    function showDevoVerse() {
+        if (!lastDevo) return;
+        bibleVerse(lastDevo.verse_ref, lastDevo.verse_text, function (text, ref, label) {
+            $('devoVerse').textContent = '“' + text + '”';
+            $('devoRef').textContent = ref + ' (' + label + ')';
+        });
+    }
     function loadDevotional() {
         var card = $('devoCard');
         if (!card) return;
@@ -858,8 +939,8 @@
             var v = d && d.devotional;
             if (!v) return;
             $('devoTitle').textContent = v.title;
-            $('devoVerse').textContent = '“' + v.verse_text + '”';
-            $('devoRef').textContent = v.verse_ref + ' (KJV)';
+            lastDevo = v;
+            showDevoVerse();
             $('devoBody').textContent = v.body;
             $('devoQuestion').textContent = v.question;
             card.hidden = false;
@@ -982,7 +1063,7 @@
     // =========================================================
     // ACCOUNT SYNC: streak, plans, journal, quiz, activity follow the account
     // =========================================================
-    var SYNC_RE = /^aba(Streak|Plan-|PrayerJournal|Log|Quiz-|WallBlocked)/;
+    var SYNC_RE = /^aba(Streak|Plan-|PrayerJournal|Log|Quiz-|WallBlocked|Bible$)/;
     var syncTimer = null, syncReady = false, syncUser = null;
     function localSnapshot() {
         var out = {};
@@ -1048,6 +1129,7 @@
             updateJournalNote();
             pushSync();
             renderGreeting(); renderPlan(); renderJournal(); renderQuiz(); renderWeek();
+            if (window.abaBibleRefresh) { window.abaBibleRefresh(); bibleListeners.forEach(function (fn) { try { fn(); } catch (e) {} }); }
         } catch (e) {}
     }
     function updateJournalNote() {
@@ -1096,7 +1178,7 @@
                 if (speechSynthesis.speaking) { speechSynthesis.cancel(); document.querySelectorAll('.listen-btn').forEach(function (x) { x.textContent = '🔊 Listen'; }); return; }
                 var text = b.dataset.listen === 'prayer'
                     ? ($('todayPrayerTitle').textContent + '. ' + $('todayPrayerText').textContent)
-                    : ($('devoTitle').textContent + '. ' + $('devoVerse').textContent + ' ' + $('devoRef').textContent.replace('(KJV)', '') + '. ' + $('devoBody').textContent + ' ' + $('devoQuestion').textContent);
+                    : ($('devoTitle').textContent + '. ' + $('devoVerse').textContent + ' ' + $('devoRef').textContent.replace(/\s*\([^)]*\)\s*$/, '') + '. ' + $('devoBody').textContent + ' ' + $('devoQuestion').textContent);
                 var u = new SpeechSynthesisUtterance(text);
                 var v = pickVoice(); if (v) u.voice = v;
                 u.rate = 0.92; u.pitch = 1;
@@ -1143,8 +1225,13 @@
     // =========================================================
     function init() {
         renderGreeting();
+        setupBiblePicker();
         renderToday();
         renderMoods();
+        onBibleChange(renderToday);
+        onBibleChange(showMoodVerse);
+        onBibleChange(showDevoVerse);
+        onBibleChange(function () { if (window.abaEncRefresh) window.abaEncRefresh(); });
         renderStarters();
         renderPuzzle();
         renderPlan();
