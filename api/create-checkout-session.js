@@ -12,7 +12,7 @@ const PRICE_IDS = {
   monthly: 'price_1Tyc0SJc0oLZr7dsogTpJB6A',
     yearly: 'price_1U7chfJc0oLZr7dsuUL35ety',
   // Premium Plus ($149 / year, up to 150 questions a day). Keep in sync with api/_plans.js.
-  plus: '',
+  plus: 'price_1UjT25Jc0oLZr7dspJj6eiX1',
 };
 
 // Perioada de probă gratuită (card cerut, prima plată după 7 zile).

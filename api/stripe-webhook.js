@@ -3,7 +3,7 @@
 
 const SUPABASE_URL = 'https://zacllsdldntmcgttudod.supabase.co';
 // Premium Plus price. Keep in sync with api/_plans.js and api/create-checkout-session.js.
-const PLUS_PRICE_ID = '';
+const PLUS_PRICE_ID = 'price_1UjT25Jc0oLZr7dspJj6eiX1';
 
 const STRIPE_KEY =
   process.env.STRIPE_SECRET_KEY ||
