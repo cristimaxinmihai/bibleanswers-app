@@ -2,6 +2,8 @@
 // Primeste evenimente de la Stripe si actualizeaza tabelul profiles din Supabase.
 
 const SUPABASE_URL = 'https://zacllsdldntmcgttudod.supabase.co';
+// Premium Plus price. Keep in sync with api/_plans.js and api/create-checkout-session.js.
+const PLUS_PRICE_ID = 'price_1UjT25Jc0oLZr7dspJj6eiX1';
 
 const STRIPE_KEY =
   process.env.STRIPE_SECRET_KEY ||
@@ -47,9 +49,13 @@ async function saveSubscription(sub, userIdHint) {
     userIdHint || (sub.metadata && sub.metadata.supabase_user_id) || null;
   const customerId = typeof sub.customer === 'string' ? sub.customer : null;
 
+  const item = sub.items && sub.items.data && sub.items.data[0];
+  const priceId = item && item.price && item.price.id;
   const fields = {
     subscription_status: sub.status,
     current_period_end: periodEnd(sub),
+    // Premium Plus has a bigger daily limit (see api/_plans.js)
+    plan: PLUS_PRICE_ID && priceId === PLUS_PRICE_ID ? 'plus' : 'premium',
   };
   if (customerId) fields.stripe_customer_id = customerId;
 

@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { getVerse, pickBible, BIBLES } from './_bible.js';
+import { PREMIUM_DAILY_LIMIT, PLUS_DAILY_LIMIT, PLUS_PRICE_ID } from './_plans.js';
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -27,7 +28,6 @@ export default async function handler(req, res) {
   const FIRST_DAY_LIMIT = platform === 'web' ? 2 : 5;
   const FREE_DAILY_LIMIT = 1;
   const ANON_DAILY_LIMIT = 3;
-  const PREMIUM_DAILY_LIMIT = 50;
   const ANON_IP_DAILY_LIMIT = 40;
 
   const token = (req.headers.authorization || '').replace('Bearer ', '').trim();
@@ -97,7 +97,7 @@ export default async function handler(req, res) {
   } else {
     const profRes = await fetch(
       SUPABASE_URL + '/rest/v1/profiles?id=eq.' + userId +
-      '&select=subscription_status,created_at,questions_used_today,questions_day',
+      '&select=subscription_status,created_at,questions_used_today,questions_day,plan',
       { headers: { apikey: SERVICE_KEY, Authorization: 'Bearer ' + SERVICE_KEY } }
     );
     const rows = await profRes.json();
@@ -125,8 +125,11 @@ export default async function handler(req, res) {
   const used = profile.questions_day === today ? profile.questions_used_today : 0;
 
   // Fair use for Premium: up to PREMIUM_DAILY_LIMIT questions a day, so no one can run up the AI bill.
-  if (subscribed && !isAnon && used >= PREMIUM_DAILY_LIMIT) {
-    return res.status(429).json({ error: 'fair_use', limit: PREMIUM_DAILY_LIMIT });
+  const paidLimit = profile.plan === 'plus' ? PLUS_DAILY_LIMIT : PREMIUM_DAILY_LIMIT;
+  if (subscribed && !isAnon && used >= paidLimit) {
+    // Premium (not Plus) on the website can move up to Premium Plus.
+    const canUpgrade = !!PLUS_PRICE_ID && profile.plan !== 'plus' && platform === 'web';
+    return res.status(429).json({ error: 'fair_use', limit: paidLimit, canUpgrade, plusLimit: PLUS_DAILY_LIMIT });
   }
   if (!subscribed && !isAnon) {
     const ageDays = (Date.now() - new Date(profile.created_at).getTime()) / 86400000;

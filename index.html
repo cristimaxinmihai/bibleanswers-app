@@ -623,6 +623,10 @@ body {
                     <div style="font-size:15px;font-weight:600;">Yearly — $89 / year</div>
                     <div style="font-size:12.5px;color:var(--text-secondary);margin-top:2px;">≈ $7.42/mo · save 38% · 7 days free</div>
                 </button>
+                <button id="plusPlanBtn" hidden onclick="handleSubscribe('plus')" style="width:100%;background:#fff;color:#111;border:1.5px solid var(--border-color);border-radius:14px;padding:12px;cursor:pointer;">
+                    <div style="font-size:15px;font-weight:600;">Premium Plus — $149 / year</div>
+                    <div style="font-size:12.5px;color:var(--text-secondary);margin-top:2px;">For heavy study · up to 150 questions a day</div>
+                </button>
             </div>
             <p style="font-size:12.5px;color:var(--text-secondary);margin:0 0 14px;">No charge today · Cancel anytime · Secure checkout by Stripe</p>
             <p id="paywallFreeNote" style="font-size:13px;color:var(--text-secondary);margin:0;">Not now? You still get 1 free question every day.</p>
@@ -949,7 +953,7 @@ body {
             try {
                 const { data, error } = await sb
                     .from('profiles')
-                    .select('subscription_status, created_at, questions_used_today, questions_day')
+                    .select('*')
                     .eq('id', currentUser.id)
                     .single();
 
@@ -973,6 +977,7 @@ body {
                 accountState = {
                     loaded: true,
                     subscribed: subscribed,
+                    plus: data.plan === 'plus' && (data.subscription_status === 'active' || data.subscription_status === 'trialing'),
                     questionsUsedToday: used,
                     dailyLimit: ageDays < 1 ? FIRST_DAY_LIMIT : FREE_DAILY_LIMIT,
                     trialDaysElapsed: daysElapsed,
@@ -1762,6 +1767,34 @@ if (!clientId) { clientId = (crypto.randomUUID ? crypto.randomUUID() : String(Da
             }
         }
 
+        // Premium Plus ($149 / year, up to 150 questions a day). Turn on once its Stripe price exists.
+        const PLUS_ON = true;
+        document.addEventListener('DOMContentLoaded', function () {
+            const b = document.getElementById('plusPlanBtn');
+            if (b && PLUS_ON && !window.Capacitor) b.hidden = false;
+        });
+
+        // A Premium member who reached the daily limit moves the same subscription up to Plus.
+        async function upgradeToPlus(btn) {
+            if (!confirm('Upgrade to Premium Plus for $149 / year? Up to 150 questions a day. Stripe charges only the difference for the rest of your current period today.')) return;
+            if (btn) btn.disabled = true;
+            try {
+                const s = await sb.auth.getSession();
+                const token = s && s.data && s.data.session ? s.data.session.access_token : '';
+                const r = await fetch('https://askbibleanswers.com/api/upgrade-plan', { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
+                const d = await r.json().catch(() => ({}));
+                if (r.ok) {
+                    appendAiMessage('assistant', 'Welcome to Premium Plus! You can ask up to 150 questions a day, starting now.');
+                    await refreshAccountState();
+                } else {
+                    appendAiMessage('assistant', 'Sorry, the upgrade did not go through' + (d.message ? ': ' + d.message : '.') + ' Your current plan is unchanged.');
+                }
+            } catch (e) {
+                appendAiMessage('assistant', 'Sorry, the upgrade did not go through. Your current plan is unchanged.');
+            }
+            if (btn) btn.disabled = false;
+        }
+
         async function handleSubscribe(plan) {
             // A subscription belongs to an account, so ask for one before paying.
             if (!currentUser) {
@@ -1802,7 +1835,7 @@ if (!clientId) { clientId = (crypto.randomUUID ? crypto.randomUUID() : String(Da
                 return;
             }
             if (accountState.subscribed) {
-                el.textContent = 'Premium · up to 50 questions a day';
+                el.textContent = accountState.plus ? 'Premium Plus · up to 150 questions a day' : 'Premium · up to 50 questions a day';
                 return;
             }
             if (accountState.trialOver) {
@@ -1961,6 +1994,13 @@ if (!clientId) { clientId = (crypto.randomUUID ? crypto.randomUUID() : String(Da
                         showTrialOverPaywall(true);
                     } else if (response.status === 429 && data && data.error === 'fair_use') {
                         appendAiMessage('assistant', 'You have reached today\u2019s limit of ' + (data.limit || 50) + ' questions. It resets tomorrow. Thank you for being part of AskBibleAnswers.');
+                        if (data.canUpgrade && PLUS_ON && !window.Capacitor) {
+                            const up = document.createElement('p');
+                            up.style.cssText = 'margin:0 0 10px;';
+                            up.innerHTML = '<button type="button" style="background:var(--accent-color);color:#fff;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;">Need more? Upgrade to Premium Plus (up to ' + (data.plusLimit || 150) + ' a day)</button>';
+                            up.firstChild.addEventListener('click', function () { upgradeToPlus(this); });
+                            document.getElementById('aiMessages').appendChild(up);
+                        }
                     } else if (response.status === 429) {
                         appendAiMessage('assistant', window.Capacitor
                             ? 'You have used your free questions for today. Come back tomorrow for another free question.'
