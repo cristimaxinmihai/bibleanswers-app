@@ -205,13 +205,15 @@ function verseText(v) {
 function wrapHtml(inner, unsubUrl) {
   return '<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.55;color:#222;max-width:540px">' +
     inner +
+    '<p style="margin:0 0 10px;font-size:13px;color:#666">Does your church have an app? Tell your pastor about <a href="https://amenbell.com/?utm_source=askbibleanswers&utm_medium=email" style="color:#666">AmenBell</a>: announcements, prayer and live services, in every language.</p>' +
     '<p style="margin:0;font-size:12px;color:#888">AskBibleAnswers, Wheeling IL</p>' +
     '<p style="margin:4px 0 0;font-size:12px;color:#888"><a href="' + unsubUrl + '" style="color:#888">Unsubscribe</a></p>' +
     '</div>';
 }
 
 function wrapText(inner, unsubUrl) {
-  return inner + '\n\nAskBibleAnswers, Wheeling IL\nUnsubscribe: ' + unsubUrl;
+  return inner + '\n\nDoes your church have an app? Tell your pastor about AmenBell: https://amenbell.com/?utm_source=askbibleanswers&utm_medium=email' +
+    '\n\nAskBibleAnswers, Wheeling IL\nUnsubscribe: ' + unsubUrl;
 }
 
 function p(html) {

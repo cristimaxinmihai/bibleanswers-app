@@ -895,9 +895,15 @@ body {
         <div class="footer-bottom">
             Copyright &copy; 2026 AskBibleAnswers. All Rights Reserved.
             <br><a href="/bible/">Bible Chapters</a> · <a href="/bible-verses/">Key Verses</a> · <a href="/bible-topics/">Bible Topics</a>
+            <span id="amenbellPromo"><br>For pastors: <a href="https://amenbell.com/?utm_source=askbibleanswers&amp;utm_medium=footer" target="_blank" rel="noopener">AmenBell</a>, a church app in every language</span>
             <br><a href="/terms.html">Terms of Service</a> · <a href="/privacy.html">Privacy Policy</a> · <a href="/editorial.html">Editorial Policy</a> · <a href="https://billing.stripe.com/p/login/14A5kE096dKo6DNdBM7Re00">Manage Subscription</a>
         </div>
     </footer>
+
+    <script>
+        // AmenBell cross-promo: web only. The iOS app keeps its reviewed content unchanged.
+        if (window.Capacitor) { var ab = document.getElementById('amenbellPromo'); if (ab) ab.remove(); }
+    </script>
 
     <!-- Supabase client library. Must load before the script below. -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
