@@ -91,10 +91,10 @@ def page(t, related):
 <h2>Related topics</h2><ul class="qs">{rel}</ul>
 <div class="cta"><h2 style="margin-top:0">Still have questions about {e(tl)}?</h2><p>Ask in your own words and get an answer grounded in Scripture.</p><a class="btn" href="{e(ask(main_q, sl, 'bottom'))}">Ask BibleAnswers</a></div>
 <p class="note">Scripture quoted from the King James Version, which is in the public domain. BibleAnswers does not speak for any single denomination. Read about our <a href="/editorial.html">editorial approach</a>.</p>
-</main>
+{c.PROMO}</main>
 <a class="bar" href="{e(ask(main_q, sl, 'bar'))}">Ask about {e(tl)}</a>
-<footer class="site"><div class="wrap"><a href="/">Home</a><a href="/bible/">Bible</a><a href="/bible-topics/">Topics</a><a href="/bible-verses/">Key verses</a><a href="/editorial.html">Editorial</a></div></footer>
-</body></html>
+<footer class="site"><div class="wrap"><a href="/">Home</a><a href="/bible/">Bible</a><a href="/bible-topics/">Topics</a><a href="/bible-verses/">Key verses</a><a href="/editorial.html">Editorial</a>{c.FOOT}</div></footer>
+{c.SCRIPT}</body></html>
 """
 
 def hub(topics):
