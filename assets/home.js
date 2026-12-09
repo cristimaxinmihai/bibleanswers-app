@@ -740,6 +740,7 @@
         var url = 'https://askbibleanswers.com/';
         var text = kind === 'pastor'
             ? 'Pastor, I have been using AskBibleAnswers for daily verses, prayers and honest answers from Scripture (KJV). I thought it might bless our church family too.'
+              + (IN_APP ? '' : ' The same team also makes AmenBell (amenbell.com), an app for churches with announcements and prayer requests in every member\'s language.')
             : 'I have been using AskBibleAnswers for a daily verse, prayer and answers from the Bible. Thought you might like it too.';
         if (window.gtag) gtag('event', 'share_' + kind);
         if (navigator.share) {
@@ -1244,7 +1245,15 @@
     // =========================================================
     // INIT
     // =========================================================
+    // AmenBell (our app for churches) is mentioned only on the website, not inside the iPhone app.
+    function setupWebOnly() {
+        if (IN_APP) return;
+        var els = document.querySelectorAll('.web-only');
+        for (var i = 0; i < els.length; i++) els[i].hidden = false;
+    }
+
     function init() {
+        setupWebOnly();
         renderGreeting();
         setupBiblePicker();
         renderToday();

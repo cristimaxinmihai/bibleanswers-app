@@ -9,6 +9,12 @@ ROOT = os.path.join(HERE, '..')
 SITE = 'https://askbibleanswers.com'
 e = html.escape
 
+# Cross-promotion (same block on every chapter, verse and topic page). Bible Solitaire stays hidden
+# until it appears in games.json with its App Store id; /assets/xpromo.js shows it then.
+PROMO = '<aside class="xp" style="border-top:1px solid var(--line);margin-top:28px;padding-top:4px"><h2>Play with Scripture</h2><ul class="qs"><li><a href="https://apps.apple.com/us/app/bible-word-search-daily-verse/id6841104865?utm_source=askbibleanswers">🧩 Bible Word Search: Daily Verse<br><span style="font-weight:400;font-size:15px;color:var(--muted)">A new verse puzzle every day · free on iPhone</span></a></li><li data-xp="solitaire" hidden><a href="https://apps.apple.com/">🃏 Bible Solitaire: Verse Cards<br><span style="font-weight:400;font-size:15px;color:var(--muted)">A verse with every win · free on iPhone</span></a></li></ul></aside>\n'
+FOOT = '<a href="https://amenbell.com/?utm_source=askbibleanswers&amp;utm_medium=seo_footer">AmenBell for churches</a>'
+SCRIPT = '<script src="/assets/xpromo.js" defer></script>\n'
+
 import sys
 sys.path.insert(0, HERE)
 from content_john import JOHN
@@ -147,10 +153,10 @@ def page(book, n, total, verses, note):
 <h2>Related chapters</h2><ul class="qs">{''.join(f'<li><a href="/{cslug(b)}-{c}/">{e(cname(b))} {c}: {e(t)}</a></li>' for _, b, c, t in related(book_label, n))}</ul>
 <div class="cta"><h2 style="margin-top:0">Have a question about {e(book)} {n}?</h2><p>Ask in your own words and get an answer grounded in Scripture.</p><a class="btn" href="{e(ask(main_q, book, n, 'bottom'))}">Ask BibleAnswers</a></div>
 <p class="note">Scripture quoted from the King James Version, which is in the public domain. BibleAnswers does not speak for any single denomination. Read about our <a href="/editorial.html">editorial approach</a>.</p>
-</main>
+{PROMO}</main>
 <a class="bar" href="{e(ask(main_q, book, n, 'bar'))}">Ask BibleAnswers about {e(book)} {n}</a>
-<footer class="site"><div class="wrap"><a href="/">Home</a><a href="/bible/">Bible</a><a href="/editorial.html">Editorial</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></div></footer>
-</body></html>
+<footer class="site"><div class="wrap"><a href="/">Home</a><a href="/bible/">Bible</a><a href="/editorial.html">Editorial</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a>{FOOT}</div></footer>
+{SCRIPT}</body></html>
 """
 
 def book_index(book, chapters, note_map):

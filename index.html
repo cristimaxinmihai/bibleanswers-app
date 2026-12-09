@@ -696,6 +696,9 @@ body {
                 <div class="btn-row" style="justify-content:center;">
                     <a class="app-link" id="wsAppLink" href="#" target="_blank" rel="noopener">📲 Play more in Bible Word Search: Daily Verse</a>
                 </div>
+                <div class="btn-row" style="justify-content:center;" data-xp="solitaire" hidden>
+                    <a class="app-link" href="#" target="_blank" rel="noopener">🃏 New: Bible Solitaire, a verse with every win</a>
+                </div>
             </div>
             <div class="today-card wide" id="devoCard" hidden>
                 <div class="card-photo photo-devo" role="img" aria-label="Misty mountains at sunrise"></div>
@@ -863,6 +866,7 @@ body {
                 <button type="button" class="btn-primary" id="shareFriendBtn">Invite a friend</button>
                 <button type="button" class="btn-ghost" id="sharePastorBtn">Share with your pastor</button>
             </div>
+            <p class="support-note web-only" id="amenbellNote" hidden style="text-align:center;">⛪ Pastors and church leaders: <a href="https://amenbell.com/?utm_source=askbibleanswers&amp;utm_medium=share_card" target="_blank" rel="noopener">AmenBell</a> gives your church its own app, with announcements and prayer requests in every member's language. 30 days free.</p>
             <p class="support-note support-link" style="text-align:center;" hidden>The daily verse, prayers, puzzle and reading plans are free for everyone. If AskBibleAnswers has blessed you, you can help keep them free.</p>
             <div style="text-align:center;"><a class="support-btn support-link" href="#" target="_blank" rel="noopener" hidden>💛 Support AskBibleAnswers</a></div>
             <p class="support-note" id="giftThanks" hidden style="text-align:center;font-weight:600;color:var(--gold);">🎁 Thank you! Your gift is on its way. Ask them to sign up at askbibleanswers.com with the email you entered, and Premium will be waiting.</p>
@@ -894,7 +898,7 @@ body {
         </div>
         <div class="footer-bottom">
             Copyright &copy; 2026 AskBibleAnswers. All Rights Reserved.
-            <br><a href="/bible/">Bible Chapters</a> · <a href="/bible-verses/">Key Verses</a> · <a href="/bible-topics/">Bible Topics</a>
+            <br><a href="/bible/">Bible Chapters</a> · <a href="/bible-verses/">Key Verses</a> · <a href="/bible-topics/">Bible Topics</a><span class="web-only" hidden> · <a href="https://amenbell.com/?utm_source=askbibleanswers&amp;utm_medium=footer">AmenBell for churches</a></span>
             <br><a href="/terms.html">Terms of Service</a> · <a href="/privacy.html">Privacy Policy</a> · <a href="/editorial.html">Editorial Policy</a> · <a href="https://billing.stripe.com/p/login/14A5kE096dKo6DNdBM7Re00">Manage Subscription</a>
         </div>
     </footer>
@@ -2347,5 +2351,6 @@ if (!clientId) { clientId = (crypto.randomUUID ? crypto.randomUUID() : String(Da
     })();
     </script>
     <script src="/assets/home.js" defer></script>
+    <script src="/assets/xpromo.js" defer></script>
 </body>
 </html>
