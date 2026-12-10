@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /*?q=
+Disallow: /*&q=
 
 Sitemap: https://askbibleanswers.com/sitemap.xml
 Sitemap: https://askbibleanswers.com/bible-sitemap.xml
