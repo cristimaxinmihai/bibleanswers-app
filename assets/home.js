@@ -212,7 +212,8 @@
     function setupBiblePicker() {
         var box = $('bibleChips');
         if (!box) return;
-        box.innerHTML = BIBLES.map(function (b) {
+        // The chips are already in index.html (no jump on load); build them only if missing.
+        if (!box.querySelector('.bible-chip')) box.innerHTML = BIBLES.map(function (b) {
             return '<button type="button" class="bible-chip" role="radio" data-bible="' + b[0] + '" title="' + esc(b[2]) + '">' + BIBLE_CHIP[b[0]] + '</button>';
         }).join('');
         var show = function () {
@@ -1169,7 +1170,7 @@
         if (!chip) return;
         chip.setAttribute('role', 'button');
         chip.setAttribute('tabindex', '0');
-        chip.setAttribute('aria-label', 'Your daily streak. Tap to keep it going.');
+        chip.title = 'Your daily streak. Tap to keep it going.';
         var go = function () {
             var doneToday = getStreak().last === dayKey();
             var week = $('weekCard');
