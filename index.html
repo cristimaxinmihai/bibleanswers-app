@@ -476,7 +476,7 @@ body {
   padding-right: env(safe-area-inset-right);
 }
     </style>
-    <link rel="preload" href="/assets/fonts/lora-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/lora-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preconnect" href="https://images.unsplash.com"><link rel="preload" as="image" media="(max-width: 700px)" href="https://images.unsplash.com/photo-1784657851006-d7658da58cb5?w=760&q=60&auto=format&fit=crop"><link rel="preload" as="image" media="(min-width: 701px)" href="https://images.unsplash.com/photo-1784657851006-d7658da58cb5?w=1600&q=70&auto=format&fit=crop">
     <link rel="stylesheet" href="/assets/home.css">
 </head>
 <body>
@@ -2106,7 +2106,7 @@ if (!clientId) { clientId = (crypto.randomUUID ? crypto.randomUUID() : String(Da
     </style>
 
     <div id="installBanner">
-        <img id="installBannerIcon" src="/apple-touch-icon.png" alt="BibleAnswers app icon">
+        <img id="installBannerIcon" src="/apple-touch-icon.png" alt="BibleAnswers app icon" loading="lazy" width="48" height="48">
         <div id="installBannerText"></div>
         <button id="installBannerAction" onclick="handleInstallAction()">Install</button>
         <button id="installBannerClose" onclick="dismissInstallBanner()" aria-label="Close">&times;</button>
