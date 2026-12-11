@@ -112,7 +112,7 @@ def verse_page(item, siblings, similar, prev, nxt):
 <link rel="icon" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="article"><meta property="og:site_name" content="BibleAnswers"><meta property="og:title" content="{e(ref)}: “{e(snippet)}”">
 <meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/og-image.png"><meta name="twitter:card" content="summary_large_image">
-<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&display=swap" rel="stylesheet"><style>{css}</style>
+<link rel="preload" href="/assets/fonts/lora-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{{font-family:"Lora";font-style:normal;font-weight:500;font-display:swap;src:url(/assets/fonts/lora-latin-500-normal.woff2) format("woff2")}}@font-face{{font-family:"Lora";font-style:normal;font-weight:600;font-display:swap;src:url(/assets/fonts/lora-latin-600-normal.woff2) format("woff2")}}</style><style>{css}</style>
 <script type="application/ld+json">{json.dumps(art)}</script><script type="application/ld+json">{json.dumps(faq)}</script></head><body>
 <header class="site"><div class="wrap"><a class="home" href="/">← BibleAnswers</a><a class="btn sm" href="{e(ask(main_q, sl, 'top'))}">Ask a question</a></div></header>
 <main class="wrap">
@@ -144,7 +144,7 @@ def hub(items):
         f'<li><a href="/{it["slug"]}/">{e(c.cname(b))} {it["ch"]}:{it["k"]}</a></li>' for it in lst) + '</ul>' for b, lst in by.items())
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Key Bible Verses Explained (KJV) | BibleAnswers</title><meta name="description" content="Key verses from every book of the Bible, each with its context, related verses and questions you can ask.">
-<link rel="canonical" href="{SITE}/bible-verses/"><link rel="icon" href="/favicon.png"><style>{CSS}</style></head><body>
+<link rel="canonical" href="{SITE}/bible-verses/"><link rel="icon" href="/favicon.png"><style>{CSS}</style><style>main ul.qs{content-visibility:auto;contain-intrinsic-size:auto 420px}</style></head><body>
 <header class="site"><div class="wrap"><a class="home" href="/">← BibleAnswers</a></div></header><main class="wrap"><h1>Key Bible verses explained</h1>
 <p class="lede">{len(items)} key verses from all 66 books, each shown in context with related verses.</p>{secs}</main></body></html>"""
 

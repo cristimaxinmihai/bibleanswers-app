@@ -31,15 +31,21 @@
 window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>
 <script defer src="/_vercel/insights/script.js"></script>
+<script>
+// Third-party tags (Clarity, Google Analytics, Meta Pixel) load after the page is shown:
+// on the first tap, scroll or key, or 4 s after load. Calls made before that wait in their queues.
+(function(){var q=[],done=false;window.__afterShown=function(f){done?f():q.push(f)};
+function go(){if(done)return;done=true;q.forEach(function(f){try{f()}catch(e){}});q=[]}
+['pointerdown','scroll','keydown','touchstart'].forEach(function(e){addEventListener(e,go,{once:true,passive:true})});
+addEventListener('load',function(){setTimeout(go,4000)});})();
+function __loadScript(src){window.__afterShown(function(){var t=document.createElement('script');t.async=true;t.src=src;document.head.appendChild(t)})}
+</script>
     <script type="text/javascript">
-    (function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", "xxotxchbsp");
+    window.clarity=window.clarity||function(){(window.clarity.q=window.clarity.q||[]).push(arguments)};
+    __loadScript("https://www.clarity.ms/tag/xxotxchbsp");
 </script>
  <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-K31MQVL9MQ"></script>
+<script>__loadScript("https://www.googletagmanager.com/gtag/js?id=G-K31MQVL9MQ");</script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
@@ -53,9 +59,7 @@ if (window.Capacitor) { window.fbq = function(){}; } else { !function(f,b,e,v,n,
 {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};
 if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
+n.queue=[];__loadScript(v)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
     fbq('dataProcessingOptions', ['LDU'], 0, 0);
 fbq('init', '1298632592161391');
@@ -472,9 +476,7 @@ body {
   padding-right: env(safe-area-inset-right);
 }
     </style>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+    <link rel="preload" href="/assets/fonts/lora-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/home.css">
 </head>
 <body>
@@ -485,9 +487,9 @@ body {
             <a href="/" style="text-decoration:none;color:inherit;"><div class="logo">📖 AskBibleAnswers</div></a>
         </div>
         <div class="header-center">
-            <a onclick="searchAndRun('lessons')">Bible Lessons</a>
-            <a onclick="searchAndRun('encouragement')">Encouragement</a>
-            <a onclick="searchAndRun('pray')">Prayer</a>
+            <a href="#" onclick="searchAndRun('lessons');return false">Bible Lessons</a>
+            <a href="#" onclick="searchAndRun('encouragement');return false">Encouragement</a>
+            <a href="#" onclick="searchAndRun('pray');return false">Prayer</a>
         </div>
         <div class="header-right">
             <span id="accountEmail" class="account-email" style="display:none;"></span>
@@ -595,8 +597,8 @@ body {
                 <input type="text" id="aiInput" placeholder="Why does God allow pain?" style="flex:1;border:2px solid var(--accent-color);border-radius:24px;padding:14px 18px;font-size:16px;outline:none;box-shadow:0 2px 10px rgba(0,81,255,0.15);" onkeydown="if(event.key==='Enter') sendAiQuestion()">
                 <button onclick="sendAiQuestion()" style="background:var(--accent-color);color:#fff;border:none;border-radius:50%;width:40px;height:40px;font-size:16px;cursor:pointer;flex-shrink:0;">→</button>
             </div>
-            <div class="starter-chips" id="starterChips" aria-label="Suggested questions"></div>
-            <p style="color:#999;font-size:12px;margin-top:10px;margin-bottom:0;">AI-generated answers. Please weigh them against Scripture and pastoral guidance.</p>
+            <div class="starter-chips" id="starterChips" role="group" aria-label="Suggested questions"></div>
+            <p style="color:#666;font-size:12px;margin-top:10px;margin-bottom:0;">AI-generated answers. Please weigh them against Scripture and pastoral guidance.</p>
         </div>
         <script>
   // In the iOS app, remove the pricing block entirely.
@@ -643,7 +645,7 @@ body {
         <!-- What's on your heart today? (free, no account) -->
         <div class="warm-card" id="moodCard">
             <div class="card-label">💛 For you, right now</div>
-            <h3>What’s on your heart today?</h3>
+            <h2 class="h3">What’s on your heart today?</h2>
             <p style="margin:0;color:var(--text-secondary);font-size:15px;line-height:1.5;">Choose what fits, and receive a word from Scripture. No account needed.</p>
             <div class="mood-grid" id="moodGrid"></div>
             <div class="mood-result" id="moodResult" hidden aria-live="polite">
@@ -1528,7 +1530,7 @@ body {
                 ul.innerHTML = footerLinks[listId].map(item => {
                     // Plain strings filter the Q&A list; objects are real links (email, page).
                     if (typeof item === 'string') {
-                        return `<li><a onclick="searchAndRun('${item.replace(/'/g, "\\'")}')">${item}</a></li>`;
+                        return `<li><a href="#" onclick="searchAndRun('${item.replace(/'/g, "\\'")}');return false">${item}</a></li>`;
                     }
                     return `<li><a href="${item.href}">${item.title}</a></li>`;
                 }).join('');
