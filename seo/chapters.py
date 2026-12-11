@@ -137,7 +137,7 @@ def page(book, n, total, verses, note):
 <link rel="icon" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="article"><meta property="og:site_name" content="BibleAnswers"><meta property="og:title" content="{e(book)} {n}: {e(note['title'])}">
 <meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/og-image.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="/assets/fonts/lora-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{{font-family:"Lora";font-style:normal;font-weight:500;font-display:swap;src:url(/assets/fonts/lora-latin-500-normal.woff2) format("woff2")}}@font-face{{font-family:"Lora";font-style:normal;font-weight:600;font-display:swap;src:url(/assets/fonts/lora-latin-600-normal.woff2) format("woff2")}}</style><style>{CSS}</style>
+<link rel="preload" href="/assets/fonts/lora-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{{font-family:"Lora";font-style:normal;font-weight:500;font-display:optional;src:url(/assets/fonts/lora-latin-500-normal.woff2) format("woff2")}}@font-face{{font-family:"Lora";font-style:normal;font-weight:600;font-display:optional;src:url(/assets/fonts/lora-latin-600-normal.woff2) format("woff2")}}</style><style>{CSS}</style>
 <script type="application/ld+json">{json.dumps(art)}</script><script type="application/ld+json">{json.dumps(faq)}</script></head><body>
 <header class="site"><div class="wrap"><a class="home" href="/">← BibleAnswers</a><a class="btn sm" href="{e(ask(main_q, book, n, 'top'))}">Ask a question</a></div></header>
 <main class="wrap">
