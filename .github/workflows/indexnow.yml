@@ -1,0 +1,46 @@
+name: IndexNow (Bing and others)
+
+# When pages change, tell Bing, Yandex, Seznam, Naver etc. right away (IndexNow).
+# Google does not use IndexNow; it reads the sitemaps from Search Console.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**/index.html'
+      - '*sitemap.xml'
+      - '.github/workflows/indexnow.yml'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for Vercel to publish
+        run: sleep 150
+      - name: Send URLs to IndexNow
+        run: |
+          python3 - <<'PY'
+          import json, re, urllib.request, urllib.error
+          KEY = '8e152926138b31de0be80b835e57b3de'
+          HOST = 'askbibleanswers.com'
+          urls = []
+          for sm in ['sitemap.xml', 'bible-sitemap.xml', 'verses-sitemap.xml', 'topics-sitemap.xml']:
+              try:
+                  req = urllib.request.Request(f'https://{HOST}/{sm}', headers={'User-Agent': 'IndexNow-ping (GitHub Actions)'})
+                  with urllib.request.urlopen(req, timeout=60) as r:
+                      urls += re.findall(r'<loc>\s*([^<\s]+)\s*</loc>', r.read().decode('utf-8', 'replace'))
+              except Exception as e:
+                  print('Could not read', sm, e)
+          urls = [u for u in dict.fromkeys(urls) if f'//{HOST}/' in u]
+          for i in range(0, len(urls), 9000):
+              part = urls[i:i + 9000]
+              body = json.dumps({'host': HOST, 'key': KEY, 'keyLocation': f'https://{HOST}/{KEY}.txt', 'urlList': part}).encode()
+              req = urllib.request.Request('https://api.indexnow.org/indexnow', data=body, headers={'Content-Type': 'application/json; charset=utf-8'})
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as r:
+                      print('IndexNow', HOST, r.status, len(part), 'urls')
+              except urllib.error.HTTPError as e:
+                  print('IndexNow', HOST, 'HTTP', e.code, e.read()[:300])
+                  if e.code not in (200, 202):
+                      raise
+          PY
