@@ -4,6 +4,7 @@ themes, key verses and questions that open the BibleAnswers chat pre-filled.
 Only books that have hand-written notes in seo/content_*.py are generated.
 Run: python3 seo/chapters.py"""
 import html, json, os, re, datetime, urllib.parse
+import meta as M
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..')
 SITE = 'https://askbibleanswers.com'
@@ -118,8 +119,8 @@ def related(book, n, k=4):
 def page(book, n, total, verses, note):
     s = cslug(book); bslug = slug(book); book_label = book; book = cname(book)
     url = f"{SITE}/{s}-{n}/"
-    title = f"{book} {n}: {note['title']} – Summary, Meaning and KJV Text"
-    desc = f"{book} chapter {n} explained: {note['sum'][:120].rsplit(' ',1)[0]}… Read the full KJV text, key verses and ask your own question."
+    title = M.chapter_title(book, n, note['title'])
+    desc = M.chapter_desc(book, n, note['sum'])
     main_q = f"What does {book} {n} mean for my life?"
     keys = ''.join(f'<blockquote>{e(verses[k-1])}<cite>' + (f'<a href="/{s}-{n}-{k}/">{book} {n}:{k} (KJV) – meaning →</a>' if (book_label, n, k) in VERSE_SET else f'{book} {n}:{k} (KJV)') + '</cite></blockquote>' for k in note['keys'] if 0 < k <= len(verses))
     text = ''.join(f'<p id="v{i}"><sup>{i}</sup>{e(v)}</p>' for i, v in enumerate(verses, 1))
@@ -163,7 +164,7 @@ def book_index(book, chapters, note_map):
     s = slug(book)
     items = ''.join(f'<li><a href="/{cslug(book)}-{n}/"><b>{e(cname(book))} {n}</b> – {e(note_map[n]["title"])}</a></li>' for n in sorted(note_map))
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Book of {e(book)}: Chapter Summaries and KJV Text | BibleAnswers</title><meta name="description" content="Every chapter of {e(book)} summarized in plain language, with key verses and the full King James Version text.">
+<title>{e(M.book_title(book))}</title><meta name="description" content="Every chapter of {e(book)} summarized in plain language, with key verses and the full King James Version text.">
 <link rel="canonical" href="{SITE}/{s}/"><link rel="icon" href="/favicon.png"><style>{CSS}</style></head><body>
 <header class="site"><div class="wrap"><a class="home" href="/">← BibleAnswers</a></div></header><main class="wrap"><h1>The Book of {e(book)}</h1>
 <p class="lede">Chapter-by-chapter summaries, key verses and the full KJV text.</p><ul class="qs">{items}</ul></main></body></html>"""
