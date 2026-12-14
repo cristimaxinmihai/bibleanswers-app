@@ -9,6 +9,7 @@ Run: python3 seo/verses.py
 import os, re, json, math, random, datetime, urllib.parse
 from collections import defaultdict
 import chapters as c
+import meta as M
 
 e, SITE, ROOT, CSS = c.e, c.SITE, c.ROOT, c.CSS
 PER_CHAPTER = 3
@@ -78,8 +79,8 @@ def verse_page(item, siblings, similar, prev, nxt):
     bk = c.cname(book); ref = f"{bk} {ch}:{k}"; sl = item['slug']; url = f"{SITE}/{sl}/"
     rnd = random.Random(sl)
     snippet = ' '.join(verse.split()[:9]).rstrip(',;:.') + ('…' if len(verse.split()) > 9 else '')
-    title = f"{ref} Meaning – “{snippet}” (KJV)"
-    desc = f"“{verse[:105].rsplit(' ', 1)[0]}…” What does {ref} mean? Read it in context, see related verses and ask your own question."
+    title = M.verse_title(ref, verse)
+    desc = M.verse_desc(ref, verse)
     lead = lower1(note['sum'])
     intro = rnd.choice(INTRO).format(ref=ref, book=bk, ch=ch, title=note['title'], lead=lead, Lead=note['sum'])
     def tl(t):

@@ -8,6 +8,7 @@ chapter pages. Run: python3 seo/topics.py   (this runs everything)
 import os, re, json, random, datetime, urllib.parse
 from collections import defaultdict
 import chapters as c, verses as v
+import meta as M
 from topics_data1 import T1
 from topics_data2 import T2
 
@@ -55,8 +56,8 @@ def page(t, related):
     name, intro, items, sl = t['name'], t['intro'], t['items'], t['slug']
     rnd = random.Random(sl); tl = lowt(name)
     url = f"{SITE}/{sl}/"; n = len(items)
-    title = f"What Does the Bible Say About {name}? {n} Key Verses (KJV)"
-    desc = (intro[:120].rsplit(' ', 1)[0] + '… ' + f"Read {n} Bible verses about {tl} and ask your own question.")
+    title = M.topic_title(name, n)
+    desc = M.topic_desc(tl, n, intro)
     qs = [rnd.choice(g).format(t=tl) for g in Q]
     main_q = qs[0]
     blocks = ''
@@ -100,7 +101,7 @@ def page(t, related):
 def hub(topics):
     items = ''.join(f'<li><a href="/{t["slug"]}/">{e(t["name"])}</a></li>' for t in sorted(topics, key=lambda t: t['name']))
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>What Does the Bible Say About…? {len(topics)} Topics (KJV) | BibleAnswers</title><meta name="description" content="Bible verses on {len(topics)} life topics, from anxiety and forgiveness to money and marriage, each with KJV verses and questions you can ask.">
+<title>What Does the Bible Say About…? {len(topics)} Topics (KJV)</title><meta name="description" content="Bible verses on {len(topics)} life topics, from anxiety and forgiveness to money and marriage, each with KJV verses and questions you can ask.">
 <link rel="canonical" href="{SITE}/bible-topics/"><link rel="icon" href="/favicon.png"><style>{CSS}</style></head><body>
 <header class="site"><div class="wrap"><a class="home" href="/">← BibleAnswers</a></div></header><main class="wrap"><h1>What does the Bible say about…?</h1>
 <p class="lede">{len(topics)} topics, each with key verses from the King James Version.</p><ul class="qs">{items}</ul></main></body></html>"""
