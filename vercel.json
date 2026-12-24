@@ -13,6 +13,10 @@
     {
       "source": "/:p([Pp][Aa][Nn][Oo][Uu])",
       "destination": "/panou/index.html"
+    },
+    {
+      "source": "/:p([Pp][Aa][Nn][Oo][Uu])/",
+      "destination": "/panou/index.html"
     }
   ],
   "headers": [
