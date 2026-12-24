@@ -1,0 +1,194 @@
+<!doctype html><html lang="ro"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Panou | AskBibleAnswers</title><meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0051ff"><link rel="icon" href="/panou/icon-180.png"><link rel="apple-touch-icon" href="/panou/icon-180.png">
+<link rel="manifest" href="/panou/app.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Panou Bible">
+<style>
+:root{color-scheme:light dark;--bg:#f4f5f9;--card:#fff;--ink:#1c1f2b;--mut:#5c6270;--line:#e2e5ee;--ac:#0051ff;--ok:#0b8a4b;--bad:#b42318}
+@media (prefers-color-scheme:dark){:root{--bg:#12141c;--card:#1c1f2a;--ink:#f1f3f9;--mut:#a5abba;--line:#2f3442;--ac:#6f9bff;--ok:#4cd68e;--bad:#ff8a80}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 40px}
+main{max-width:980px;margin:0 auto;display:grid;gap:14px}main>*{min-width:0}
+header{max-width:980px;margin:0 auto 14px;display:flex;align-items:center;gap:10px}h1{font-size:20px;margin:0;flex:1}h2{font-size:17px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}.tiles b{display:block;font-size:38px;line-height:1.1;font-variant-numeric:tabular-nums}.tiles b.z{color:var(--mut)}.tiles small{display:block;color:var(--mut);font-size:13px}.tiles span{color:var(--mut);font-size:14px;font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ok);margin-right:6px}
+.per{display:flex;flex-wrap:wrap;gap:8px}button,input{font:inherit}
+.per button,.lnk{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 15px;font-weight:700;min-height:42px;cursor:pointer}
+.per button[aria-pressed=true]{background:#0051ff;border-color:#0051ff;color:#fff}
+.rng{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;color:var(--mut);font-weight:600;font-size:14px}.rng label{display:flex;align-items:center;gap:6px}
+input{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 10px;font-size:16px;min-height:42px;max-width:100%}
+.main{background:#0051ff;color:#fff;border:0;border-radius:999px;padding:11px 18px;font-weight:800;min-height:46px;cursor:pointer}.main:disabled{opacity:.5}
+#plot{position:relative}svg{display:block;width:100%;height:220px}svg text{fill:var(--mut);font-size:12px}.bar{fill:var(--ac)}.hit{fill:transparent}.hit:hover+.bar,.bar.on{opacity:.65}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:5px 9px;font-size:13px;font-weight:700;white-space:nowrap;transform:translate(-50%,-100%)}
+ol{list-style:none;margin:0;padding:0}ol li{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}ol li:first-child{border:0}
+ol .r{width:30px;text-align:right;color:var(--mut);font-weight:700;font-variant-numeric:tabular-nums}ol small{display:block;color:var(--mut);font-weight:500;font-size:14px}
+ol a{flex:1;min-width:0;color:inherit;font-weight:700;text-decoration:none;overflow-wrap:anywhere}ol a:hover{text-decoration:underline}ol .n{font-weight:800;font-variant-numeric:tabular-nums}
+.note{color:var(--mut);font-size:14px;margin:0}.msg{font-weight:700;margin:0}.msg.bad{color:var(--bad)}
+form{display:grid;gap:12px;max-width:380px}form p{margin:0}form input{width:100%}
+@media (min-width:640px){.tiles.x{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}}
+@media (min-width:860px){.two{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.tiles b{font-size:46px}}
+</style></head><body>
+<header><h1>Panou AskBibleAnswers</h1><button class="lnk" id="out" hidden>Ieși din cont</button></header>
+<main id="login" hidden><section class="card">
+ <form id="f1"><h2>Intră cu emailul tău</h2><p class="note">Primești un cod pe email. Panoul se deschide doar pentru tine.</p>
+  <input id="email" type="email" autocomplete="email" required placeholder="Adresa de email" aria-label="Adresa de email"><button class="main">Trimite codul</button></form>
+ <form id="f2" hidden><h2>Scrie codul din email</h2><p class="note" id="sent"></p>
+  <input id="code" inputmode="numeric" autocomplete="one-time-code" required maxlength="8" placeholder="6 cifre" aria-label="Codul din email"><button class="main">Intră</button><button type="button" class="lnk" id="more">Trimite alt cod</button><button type="button" class="lnk" id="again">Altă adresă</button></form>
+ <form id="f3" hidden><h2>Intră în panou</h2><p class="note" id="who"></p><button class="main">Intră</button></form>
+ <p class="msg bad" id="lm" role="alert"></p></section></main>
+<main id="app" hidden>
+ <div class="tiles"><section class="card"><b id="on">–</b><span><i class="dot"></i>acum pe site</span></section><section class="card"><b id="td">–</b><span>persoane azi</span></section></div>
+ <section class="card"><div class="per" id="per" role="group" aria-label="Perioada"></div>
+  <div class="rng"><span>Sau alege tu:</span><label>de la <input type="date" id="d1"></label><label>până la <input type="date" id="d2"></label></div></section>
+ <p class="msg bad" id="am" role="alert" hidden></p>
+ <div class="tiles"><section class="card"><b id="vi">–</b><span id="vil">persoane</span></section><section class="card"><b id="pl">–</b><span>pagini deschise</span></section></div>
+ <div class="tiles x" id="ex"></div>
+ <section class="card"><h2 id="ct">Persoane pe zi</h2><div id="plot"></div></section>
+ <section class="card"><h2>Top 100 cele mai deschise pagini</h2><p class="note" id="tn" hidden>Nicio pagină deschisă în perioada asta.</p><div class="two" id="top"></div></section>
+ <section class="card" id="ls" hidden><h2 id="lt"></h2><p class="note" id="le"></p><ol id="ll"></ol></section>
+ <p class="note" id="since"></p>
+</main>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, nf = new Intl.NumberFormat('ro-RO');
+  var MON = ['ian.', 'feb.', 'mar.', 'apr.', 'mai', 'iun.', 'iul.', 'aug.', 'sept.', 'oct.', 'nov.', 'dec.'];
+  var P = [['24', '24 de ore'], ['7', '7 zile'], ['30', '30 de zile'], ['3l', '3 luni'], ['6l', '6 luni'], ['12l', '12 luni'], ['tot', 'Tot timpul']];
+  var cur = '24', today = null, data = null, timer = 0, seq = 0;
+  function say(id, t) { $(id).textContent = t || ''; $(id).hidden = !t; }
+  function api(q, body) {
+    return fetch('/api/panou' + (q || ''), body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { d.status = r.status; return d; }); });
+  }
+  function dt(s) { var a = s.split('-'); return new Date(Date.UTC(+a[0], a[1] - 1, +a[2])); }
+  function iso(d) { return d.toISOString().slice(0, 10); }
+  function add(s, n) { var d = dt(s); d.setUTCDate(d.getUTCDate() + n); return iso(d); }
+  function months(s, n) { var d = dt(s), day = d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - n); d.setUTCDate(Math.min(day, new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate())); return iso(d); }
+  function nice(s, y) { var a = s.split('-'); return a.length === 2 ? MON[a[1] - 1] + ' ' + a[0] : +a[2] + ' ' + MON[a[1] - 1] + (y ? ' ' + a[0] : ''); }
+  function span() {
+    if (cur === 'own') { var a = $('d1').value, b = $('d2').value; return a && b ? (a <= b ? [a, b] : [b, a]) : [a || b, a || b]; }
+    return { '7': [add(today, -6), today], '30': [add(today, -29), today], '3l': [months(today, 3), today], '6l': [months(today, 6), today], '12l': [months(today, 12), today], tot: [null, null] }[cur];
+  }
+  function screen(login) { $('login').hidden = !login; $('app').hidden = login; $('out').hidden = login; if (login) { clearInterval(timer); timer = 0; } }
+
+  function live() {
+    if (document.visibilityState !== 'visible') return;
+    api('?live=1').then(function (d) {
+      if (d.status === 401) return screen(true);
+      if (!d.ok) return;
+      if (d.today !== today) { today = d.today; load(); }
+      $('on').textContent = nf.format(d.online); $('td').textContent = nf.format(d.visitorsToday);
+    }).catch(function () {});
+  }
+  function load() {
+    var s = today && cur !== '24' ? span() : [null, null], my = ++seq;
+    $('per').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.value === cur)); });
+    return api(cur === '24' ? '?last24=1' : s[0] ? '?from=' + s[0] + '&to=' + s[1] : '').then(function (d) {
+      if (my !== seq) return;
+      if (d.status === 401) return screen(true);
+      if (!d.ok) { screen(false); return say('am', 'Nu pot citi cifrele acum. Încearcă din nou peste câteva minute.'); }
+      say('am'); screen(false);
+      if (!timer) timer = setInterval(function () { live(); if (++live.n % 4 === 0 && document.visibilityState === 'visible') load(); }, 15000);
+      if (!today) { today = d.today; $('d1').max = $('d2').max = today; if (cur !== 'tot' && cur !== '24') return load(); }
+      show(d, s);
+    }).catch(function () { if (my === seq) { say('am', 'Nu merge conexiunea. Încearcă din nou.'); if ($('login').hidden) screen(false); } });
+  }
+  live.n = 0;
+  function show(d, s) {
+    data = d;
+    $('on').textContent = nf.format(d.online); $('td').textContent = nf.format(d.visitorsToday);
+    $('vi').textContent = nf.format(d.visitors); $('pl').textContent = nf.format(d.views);
+    var a = s[0] || d.from, b = s[1] || d.to;
+    $('vil').textContent = 'persoane, ' + (cur === '24' ? 'în ultimele 24 de ore' : a === b ? nice(a, 1) : nice(a, a.slice(0, 4) !== b.slice(0, 4)) + ' – ' + nice(b, 1));
+    if (cur !== '24') { $('d1').value = a; $('d2').value = b; } else $('d1').value = $('d2').value = '';
+    $('ct').textContent = { hour: 'Persoane după ora la care au intrat', day: 'Persoane pe zi', month: 'Persoane pe lună' }[d.grain];
+    chart(d); top100(d.top); more(d);
+    $('since').textContent = (d.since ? 'Numărătoarea a început pe ' + nice(d.since, 1) + '. Dinainte de ziua asta nu există cifre aici. ' : 'Încă n-a intrat nimeni de când merge numărătoarea. ') +
+      'O persoană înseamnă un telefon sau un calculator: cine intră de pe amândouă e numărat de două ori. Zilele sunt după ora din Chicago. „Acum” înseamnă ultimele două minute. Vizitele tale nu se numără pe telefonul sau calculatorul pe care ești intrat aici.';
+  }
+  function chart(d) {
+    var box = $('plot'), S = d.series || [], W = Math.max(280, box.clientWidth), H = 220, L = 38, B = 24, T = 14, max = Math.max.apply(null, S.map(function (x) { return x.v; }).concat(1));
+    var step = Math.pow(10, Math.floor(Math.log10(max))), top = [1, 2, 5, 10].map(function (k) { return k * step; }).filter(function (v) { return v >= max; })[0]; if (top < 2) top = 2;
+    var pw = (W - L) / Math.max(1, S.length), bw = Math.max(1, Math.min(34, pw - 2)), y = function (v) { return T + (H - T - B) * (1 - v / top); }, h = '';
+    [0, top / 2, top].forEach(function (v) { h += '<line x1="' + L + '" x2="' + W + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--line)"/><text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + nf.format(v) + '</text>'; });
+    var lab = function (k) { return d.grain === 'hour' ? k + ':00' : nice(k); }, every = Math.max(1, Math.ceil(S.length * 62 / (W - L)));
+    S.forEach(function (x, i) {
+      var cx = L + pw * (i + .5), yy = y(x.v), r = Math.min(4, bw / 2, y(0) - yy);
+      h += '<rect class="hit" data-i="' + i + '" x="' + (L + pw * i) + '" y="0" width="' + pw + '" height="' + (H - B) + '"/>';
+      if (x.v) h += '<path class="bar" pointer-events="none" d="M' + (cx - bw / 2) + ' ' + y(0) + 'V' + (yy + r) + 'q0 ' + -r + ' ' + r + ' ' + -r + 'H' + (cx + bw / 2 - r) + 'q' + r + ' 0 ' + r + ' ' + r + 'V' + y(0) + 'Z"/>';
+      if (i % every === 0 && cx + 24 < W) h += '<text x="' + cx + '" y="' + (H - 6) + '" text-anchor="middle">' + lab(x.k) + '</text>';
+    });
+    box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + $('ct').textContent + ': ' + S.filter(function (x) { return x.v; }).map(function (x) { return lab(x.k) + ' ' + x.v; }).join(', ') + '">' + h + '</svg><div id="tip" hidden></div>';
+    var tip = $('tip');
+    box.onpointermove = box.onpointerdown = function (e) {
+      var i = e.target.getAttribute && e.target.getAttribute('data-i'); if (i === null) { tip.hidden = true; return; }
+      var x = S[i]; tip.hidden = false; tip.textContent = lab(x.k) + ': ' + nf.format(x.v);
+      tip.style.left = Math.max(50, Math.min(W - 50, L + pw * (+i + .5))) + 'px'; tip.style.top = Math.max(26, y(x.v) - 6) + 'px';
+    };
+    box.onpointerleave = function () { tip.hidden = true; };
+  }
+  function name(p) { if (p === '/') return 'Prima pagină'; try { return decodeURIComponent(p.replace(/^\/|\/$/g, '').replace(/\.html$/, '')).replace(/-/g, ' ').replace(/\//g, ' › '); } catch (e) { return p; } }
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; }
+  function top100(list) {
+    $('tn').hidden = !!list.length;
+    var half = Math.ceil(list.length / 2), box = $('top'); box.textContent = '';
+    [list.slice(0, half), list.slice(half)].forEach(function (part, c) {
+      var ol = el('ol');
+      part.forEach(function (g, i) {
+        var li = el('li'), a = el('a', '', name(g[0])); a.href = g[0]; a.target = '_blank';
+        li.append(el('span', 'r', (c ? half : 0) + i + 1), a, el('span', 'n', nf.format(g[1]))); ol.appendChild(li);
+      });
+      box.appendChild(ol);
+    });
+  }
+  // the site's own numbers and list (api/panou.js: CARDS and LIST)
+  function more(d) {
+    var x = $('ex'); x.textContent = ''; x.hidden = !(d.cards && d.cards.length);
+    (d.cards || []).forEach(function (c) { var s = el('section', 'card'); s.append(el('b', c.v ? '' : 'z', nf.format(c.v)), el('span', '', c.t)); if (c.s) s.append(el('small', '', c.s)); x.appendChild(s); });
+    var l = d.list; $('ls').hidden = !l; if (!l) return;
+    $('lt').textContent = l.title; $('le').textContent = l.rows.length ? '' : l.empty; $('le').hidden = !!l.rows.length; $('ll').textContent = '';
+    l.rows.forEach(function (r) { var li = el('li'), n = el('span', '', r[0]); n.style.cssText = 'flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere'; n.append(el('small', '', r[1])); li.append(n, el('span', 'n', r[2])); $('ll').appendChild(li); });
+  }
+
+  P.forEach(function (p) { var b = document.createElement('button'); b.type = 'button'; b.value = p[0]; b.textContent = p[1]; b.onclick = function () { cur = p[0]; load(); }; $('per').appendChild(b); });
+  $('d1').onchange = $('d2').onchange = function () { if (!$('d1').value && !$('d2').value) return; cur = 'own'; load(); };
+  var rz; addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { if (data && !$('app').hidden) chart(data); }, 150); });
+  document.addEventListener('visibilitychange', function () { if (timer) live(); });
+
+  var WHY = { code: 'Codul nu e bun. Folosește codul din cel mai nou email.', expired: 'Codul a expirat. Cere altul.', server: 'Intrarea nu e pornită încă. Încearcă mai târziu.', mail: 'Emailul n-a putut fi trimis. Încearcă din nou sau cu altă adresă.', noaccess: 'Adresa asta nu are acces la panou. Verifică dacă e scrisă corect.', rate: 'Ai cerut un cod chiar acum sau prea multe coduri azi. Folosește codul din cel mai nou email, și din Spam sau Junk.', email: 'Scrie adresa de email întreagă.' };
+  function busy(f, on) { f.querySelector('.main').disabled = on; }
+  // one minute between two codes, so an older e-mail is not cancelled by accident
+  var tick = 0;
+  function wait() {
+    var end = Date.now() + 60000, m = $('more');
+    clearInterval(tick);
+    var f = function () { var s = Math.ceil((end - Date.now()) / 1000); m.disabled = s > 0; m.textContent = s > 0 ? 'Trimite alt cod (peste ' + s + ' s)' : 'Trimite alt cod'; if (s <= 0) clearInterval(tick); };
+    f(); tick = setInterval(f, 1000);
+  }
+  function ask(f) {
+    var mail = $('email').value.trim(); say('lm'); busy(f, true);
+    return api('', { a: 'code', email: mail }).then(function (d) {
+      if (!d.ok) return say('lm', WHY[d.reason] || 'Nu a mers. Încearcă din nou.');
+      $('f1').hidden = true; $('f2').hidden = false; $('code').value = ''; $('code').focus(); wait();
+      $('sent').textContent = 'L-am trimis la ' + mail + '. Poate dura un minut. Uită-te și în Spam sau Junk, după „AskBibleAnswers”.';
+    }).catch(function () { say('lm', 'Nu merge conexiunea. Încearcă din nou.'); }).then(function () { busy(f, false); });
+  }
+  function login(f, mail, code) {
+    say('lm'); busy(f, true);
+    api('', { a: 'login', email: mail, code: code }).then(function (d) {
+      if (!d.ok) { if (f === $('f3')) { f.hidden = true; $('f1').hidden = false; $('email').value = mail; } return say('lm', WHY[d.reason] || 'Nu a mers. Încearcă din nou.'); }
+      f.hidden = true; $('f1').hidden = false; today = null; cur = '24'; return load();
+    }).catch(function () { say('lm', 'Nu merge conexiunea. Încearcă din nou.'); }).then(function () { busy(f, false); });
+  }
+  $('f1').onsubmit = function (e) { e.preventDefault(); ask(this); };
+  $('more').onclick = function () { ask($('f2')); };
+  $('f2').onsubmit = function (e) { e.preventDefault(); login(this, $('email').value.trim(), $('code').value); };
+  $('again').onclick = function () { say('lm'); $('f2').hidden = true; $('f1').hidden = false; };
+  // the button in the e-mail: #<address>.<code>, used only after a tap here
+  var hm = location.hash.match(/^#([\w-]+)\.(\d{6})$/), from = '';
+  if (hm) { try { from = atob(hm[1].replace(/-/g, '+').replace(/_/g, '/')); } catch (e) {} history.replaceState(null, '', location.pathname); }
+  if (from) { $('f1').hidden = true; $('f3').hidden = false; $('who').textContent = 'Cu adresa ' + from; $('f3').onsubmit = function (e) { e.preventDefault(); login(this, from, hm[2]); }; }
+  $('out').onclick = function () { api('', { a: 'logout' }).then(function () { data = null; screen(true); }); };
+  say('lm'); load();
+})();
+</script></body></html>

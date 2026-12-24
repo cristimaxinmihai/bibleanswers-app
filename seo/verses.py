@@ -147,7 +147,7 @@ def hub(items):
 <title>Key Bible Verses Explained (KJV) | BibleAnswers</title><meta name="description" content="Key verses from every book of the Bible, each with its context, related verses and questions you can ask.">
 <link rel="canonical" href="{SITE}/bible-verses/"><link rel="icon" href="/favicon.png"><style>{CSS}</style><style>main ul.qs{content-visibility:auto;contain-intrinsic-size:auto 420px}</style></head><body>
 <header class="site"><div class="wrap"><a class="home" href="/">← BibleAnswers</a></div></header><main class="wrap"><h1>Key Bible verses explained</h1>
-<p class="lede">{len(items)} key verses from all 66 books, each shown in context with related verses.</p>{secs}</main></body></html>"""
+<p class="lede">{len(items)} key verses from all 66 books, each shown in context with related verses.</p>{secs}</main><script src="/assets/count.js" defer></script></body></html>"""
 
 def main():
     data = json.load(open(os.path.join(c.HERE, 'kjv.json'), encoding='utf-8-sig'))

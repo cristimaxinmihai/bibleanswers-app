@@ -104,7 +104,7 @@ def hub(topics):
 <title>What Does the Bible Say About…? {len(topics)} Topics (KJV)</title><meta name="description" content="Bible verses on {len(topics)} life topics, from anxiety and forgiveness to money and marriage, each with KJV verses and questions you can ask.">
 <link rel="canonical" href="{SITE}/bible-topics/"><link rel="icon" href="/favicon.png"><style>{CSS}</style></head><body>
 <header class="site"><div class="wrap"><a class="home" href="/">← BibleAnswers</a></div></header><main class="wrap"><h1>What does the Bible say about…?</h1>
-<p class="lede">{len(topics)} topics, each with key verses from the King James Version.</p><ul class="qs">{items}</ul></main></body></html>"""
+<p class="lede">{len(topics)} topics, each with key verses from the King James Version.</p><ul class="qs">{items}</ul></main><script src="/assets/count.js" defer></script></body></html>"""
 
 def main():
     data = json.load(open(os.path.join(c.HERE, 'kjv.json'), encoding='utf-8-sig'))
