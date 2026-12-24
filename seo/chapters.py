@@ -167,14 +167,14 @@ def book_index(book, chapters, note_map):
 <title>{e(M.book_title(book))}</title><meta name="description" content="Every chapter of {e(book)} summarized in plain language, with key verses and the full King James Version text.">
 <link rel="canonical" href="{SITE}/{s}/"><link rel="icon" href="/favicon.png"><style>{CSS}</style></head><body>
 <header class="site"><div class="wrap"><a class="home" href="/">← BibleAnswers</a></div></header><main class="wrap"><h1>The Book of {e(book)}</h1>
-<p class="lede">Chapter-by-chapter summaries, key verses and the full KJV text.</p><ul class="qs">{items}</ul></main></body></html>"""
+<p class="lede">Chapter-by-chapter summaries, key verses and the full KJV text.</p><ul class="qs">{items}</ul></main><script src="/assets/count.js" defer></script></body></html>"""
 
 def bible_index(books):
     items = ''.join(f'<li><a href="/{slug(b)}/">{e(b)}</a></li>' for b in books)
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bible Chapter Summaries (KJV) | BibleAnswers</title><meta name="description" content="Plain-language summaries of Bible chapters with key verses and the full King James Version text.">
 <link rel="canonical" href="{SITE}/bible/"><link rel="icon" href="/favicon.png"><style>{CSS}</style></head><body>
-<header class="site"><div class="wrap"><a class="home" href="/">← BibleAnswers</a></div></header><main class="wrap"><h1>Bible chapter summaries</h1><ul class="qs">{items}</ul></main></body></html>"""
+<header class="site"><div class="wrap"><a class="home" href="/">← BibleAnswers</a></div></header><main class="wrap"><h1>Bible chapter summaries</h1><ul class="qs">{items}</ul></main><script src="/assets/count.js" defer></script></body></html>"""
 
 def main():
     data = json.load(open(os.path.join(HERE, 'kjv.json'), encoding='utf-8-sig'))

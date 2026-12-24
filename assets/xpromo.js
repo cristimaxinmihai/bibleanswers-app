@@ -4,6 +4,9 @@
    on askbibleanswers.com by itself, with no change here. Until then the links stay hidden. */
 (function () {
     'use strict';
+    // the site's own visitor counter; loaded from here because this file is already on every page
+    var c = document.createElement('script'); c.src = '/assets/count.js'; c.async = true; document.head.appendChild(c);
+
     var URL_ = 'https://raw.githubusercontent.com/cristimaxinmihai/auralith/main/games.json';
     var KEY = 'aba_xpromo_v1', TTL = 12 * 3600 * 1000;
 

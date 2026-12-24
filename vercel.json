@@ -8,5 +8,22 @@
       "path": "/api/encouragement",
       "schedule": "0 13 * * *"
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/:p([Pp][Aa][Nn][Oo][Uu])",
+      "destination": "/panou/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/panou/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
   ]
 }
