@@ -120,11 +120,10 @@ def verse_page(item, siblings, similar, prev, nxt):
 <p class="sub"><a href="/bible/" style="color:inherit">Bible</a> › <a href="/{c.slug(book)}/" style="color:inherit">{e(book)}</a> › <a href="{cs}" style="color:inherit">Chapter {ch}</a> › Verse {k}</p>
 <h1>{e(ref)} – Meaning and Context</h1>
 <div class="big">{e(verse)}<cite style="display:block;font-family:-apple-system,sans-serif;font-size:15px;color:var(--muted);margin-top:8px">{e(ref)} (KJV)</cite></div>
-<p><a class="btn" href="{e(ask(main_q, sl, 'hero'))}">Ask BibleAnswers what {e(ref)} means</a></p>
+{A.box(ref, f'Questions about {e(ref)}', qhtml, 'verse', sl)}
 <h2>Where this verse fits</h2><p class="lede">{e(intro)}</p><p>{e(why)}</p>
 <h2>{e(ref)} in context</h2><div class="text">{ctx}</div><p><a href="{cs}#v{k}" style="color:var(--blue);font-weight:600">Read all of {e(bk)} {ch} →</a></p>
-<h2>Questions about {e(ref)}</h2><ul class="qs">{qhtml}</ul>
-<h2>Themes</h2><ul class="tags">{''.join(f'<li>{e(t)}</li>' for t in note['themes'])}</ul>
+<h2>Themes</h2>{A.tags(ref, note['themes'], lambda q, pos: ask(q, sl, pos))}
 {(lambda tp: f'<h2>Topics with this verse</h2><ul class="qs">' + ''.join(f'<li><a href="/{s_}/">What does the Bible say about {e(n_)}?</a></li>' for s_, n_ in tp[:4]) + '</ul>' if tp else '')(TOPIC_MAP.get((book, ch, k), []))}
 {f'<h2>Verses that say something similar</h2><div class="keys">{sim}</div>' if sim else ''}
 {f'<h2>More from {e(bk)} {ch}</h2><ul class="qs">{sib}</ul>' if sib else ''}

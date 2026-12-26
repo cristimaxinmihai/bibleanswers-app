@@ -7,6 +7,31 @@
     // the site's own visitor counter; loaded from here because this file is already on every page
     var c = document.createElement('script'); c.src = '/assets/count.js'; c.async = true; document.head.appendChild(c);
 
+    // A tap on a ready question (or the ask box) on a chapter, verse or topic page: the home page then
+    // sends it at once. Only real taps count, so bots that follow the links never cost anything.
+    function mark(skip) {
+        // the page's other questions come along, to be offered under the answer
+        var next = [], as = document.querySelectorAll('.ask .qs a');
+        for (var i = 0; i < as.length; i++) if (as[i] !== skip) next.push(as[i].textContent.trim());
+        try { sessionStorage.setItem('aba_ask', String(Date.now())); sessionStorage.setItem('aba_next', JSON.stringify(next.slice(0, 3))); } catch (e) {}
+    }
+    document.addEventListener('click', function (ev) {
+        var a = ev.isTrusted && ev.target.closest && ev.target.closest('a[href^="/?q="]');
+        if (a) mark(a);
+    }, true);
+    document.addEventListener('submit', function (ev) {
+        var f = ev.target; if (!ev.isTrusted || !f.classList || !f.classList.contains('askf')) return;
+        var i = f.elements.q, ref = f.getAttribute('data-ref') || '', q = i.value.trim();
+        if (!q) { ev.preventDefault(); return; }
+        // "what does this mean?" says nothing on its own: tell the answer which passage it is about
+        if (ref && q.toLowerCase().indexOf(ref.toLowerCase()) === -1) {
+            var h = document.createElement('input'); h.type = 'hidden'; h.name = 'q'; h.value = q + ' (about ' + ref + ')';
+            i.removeAttribute('name'); f.appendChild(h);
+            setTimeout(function () { f.removeChild(h); i.name = 'q'; }, 0); // so Back finds the box as it was
+        }
+        mark();
+    }, true);
+
     var URL_ = 'https://raw.githubusercontent.com/cristimaxinmihai/auralith/main/games.json';
     var KEY = 'aba_xpromo_v1', TTL = 12 * 3600 * 1000;
 
