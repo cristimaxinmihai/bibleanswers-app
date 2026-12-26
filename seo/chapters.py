@@ -5,6 +5,7 @@ Only books that have hand-written notes in seo/content_*.py are generated.
 Run: python3 seo/chapters.py"""
 import html, json, os, re, datetime, urllib.parse
 import meta as M
+import askbox as A
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..')
 SITE = 'https://askbibleanswers.com'
@@ -96,7 +97,7 @@ h1{font-family:Lora,Georgia,serif;font-size:34px;line-height:1.25;margin:0 0 10p
 .cta{background:var(--wash);border:1px solid var(--line);border-radius:16px;padding:22px;margin:36px 0;text-align:center}
 .note{color:var(--muted);font-size:15px}footer.site{border-top:1px solid var(--line);margin-top:40px;padding:20px 0;font-size:15px}footer.site a{color:var(--muted);margin-right:14px;display:inline-block;min-height:24px;line-height:24px}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--blue);color:#fff;text-align:center;font-weight:800;padding:15px;text-decoration:none;font-size:17px;box-shadow:0 -2px 12px rgba(0,0,0,.15)}
-@media(min-width:900px){.bar{display:none}body{padding-bottom:0}}"""
+@media(min-width:900px){.bar{display:none}body{padding-bottom:0}}""" + A.CSS
 
 STOP = set('the a an and of to in for is his he him that with as by on be are was it they their them who from this not but all have at what when will you your we our us or so which were has had into out than then there these those its can no one every after before about over upon'.split())
 def words(note):
@@ -145,10 +146,9 @@ def page(book, n, total, verses, note):
 <p class="sub"><a href="/bible/" style="color:inherit">Bible</a> › <a href="/{bslug}/" style="color:inherit">{e(book_label)}</a> › Chapter {n}</p>
 <h1>{e(book)} {n}: {e(note['title'])}</h1>
 <p class="lede">{e(note['sum'])}</p>
-<p><a class="btn" href="{e(ask(main_q, book, n, 'hero'))}">Ask BibleAnswers about {e(book)} {n}</a></p>
-<h2>Main themes</h2><ul class="tags">{''.join(f'<li>{e(t)}</li>' for t in note['themes'])}</ul>
+{A.box(f'{book} {n}', f'Questions people ask about {e(book)} {n}', qs, 'chapter', f'{slug(book)}-{n}')}
+<h2>Main themes</h2>{A.tags(f'{book} {n}', note['themes'], lambda q, pos: ask(q, book, n, pos))}
 <h2>Key verses in {e(book)} {n}</h2><div class="keys">{keys}</div>
-<h2>Questions people ask about {e(book)} {n}</h2><ul class="qs">{qs}</ul>
 <h2>{e(book)} chapter {n} (KJV)</h2><div class="text">{text}</div>
 <div class="nav">{prev}{nxt}</div>
 <h2>Related chapters</h2><ul class="qs">{''.join(f'<li><a href="/{cslug(b)}-{c}/">{e(cname(b))} {c}: {e(t)}</a></li>' for _, b, c, t in related(book_label, n))}</ul>

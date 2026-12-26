@@ -593,7 +593,7 @@ body {
             </div>
             <div id="aiMessages" style="max-height:320px;overflow-y:auto;margin-bottom:14px;"></div>
             <div id="followUpChips" style="display:none;flex-wrap:wrap;gap:8px;margin-bottom:12px;"></div>
-            <div style="display:flex;gap:8px;">
+            <div style="display:flex;gap:8px;position:sticky;bottom:0;background:#fff;padding:4px 0;">
                 <input type="text" id="aiInput" placeholder="Why does God allow pain?" style="flex:1;border:2px solid var(--accent-color);border-radius:24px;padding:14px 18px;font-size:16px;outline:none;box-shadow:0 2px 10px rgba(0,81,255,0.15);" onkeydown="if(event.key==='Enter') sendAiQuestion()">
                 <button onclick="sendAiQuestion()" style="background:var(--accent-color);color:#fff;border:none;border-radius:50%;width:40px;height:40px;font-size:16px;cursor:pointer;flex-shrink:0;">→</button>
             </div>
@@ -606,7 +606,7 @@ body {
   if (window.Capacitor) {
     document.addEventListener('DOMContentLoaded', function () {
       var pb = document.getElementById('paywallBox');
-      if (pb && pb.parentNode) pb.parentNode.removeChild(pb); }); } document.addEventListener('DOMContentLoaded', function () { var params = new URLSearchParams(location.search); var q = params.get('q'); if (!q) return; var input = document.getElementById('aiInput'); if (input) { input.value = q.slice(0, 300); var box = document.getElementById('aiChatBox'); if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' }); input.focus();  var bot = navigator.webdriver || /bot|crawl|spider|slurp|preview|lighthouse|headless/i.test(navigator.userAgent || ''); if (!bot) { /* the question from a verse page is sent at the visitor's first touch, click, key or wheel; bots that open the link never touch the page, so they cost nothing */ var sent = false, evs = ['pointerdown', 'touchstart', 'keydown', 'wheel']; var stop = function () { evs.forEach(function (n) { window.removeEventListener(n, go, true); }); }; var go = function (e) { if (sent || !e.isTrusted) return; sent = true; stop(); if (e.target === input || (e.target && e.target.closest && e.target.closest('#aiChatBox button'))) return; if (typeof sendAiQuestion === 'function' && input.value.trim()) sendAiQuestion(); }; evs.forEach(function (n) { window.addEventListener(n, go, { capture: true, passive: true }); }); } } params.delete('q'); var rest = params.toString(); history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '')); }); if (false) { document.addEventListener('DOMContentLoaded', function () { var x = 0;
+      if (pb && pb.parentNode) pb.parentNode.removeChild(pb); }); } document.addEventListener('DOMContentLoaded', function () { var params = new URLSearchParams(location.search); var q = params.get('q'); if (!q) return; var input = document.getElementById('aiInput'); if (input) { input.value = q.slice(0, 300); var box = document.getElementById('aiChatBox'); if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' }); var asked = 0; try { asked = +sessionStorage.getItem('aba_ask') || 0; sessionStorage.removeItem('aba_ask'); } catch (e) {} asked = asked && Date.now() - asked < 60000; if (asked) { try { var nx = JSON.parse(sessionStorage.getItem('aba_next') || '[]'); if (Array.isArray(nx)) window.abaNextQs = nx.filter(function (t) { return typeof t === 'string' && t.length < 200 && !/[<>]/.test(t); }); } catch (e) {} } else input.focus();  var bot = navigator.webdriver || /bot|crawl|spider|slurp|preview|lighthouse|headless/i.test(navigator.userAgent || ''); if (!bot && asked) { /* tapped on one of our own pages (see assets/xpromo.js): the answer starts at once */ askFromPage(input); } else if (!bot) { /* the question from a verse page is sent at the visitor's first touch, click, key or wheel; bots that open the link never touch the page, so they cost nothing */ var sent = false, evs = ['pointerdown', 'touchstart', 'keydown', 'wheel']; var stop = function () { evs.forEach(function (n) { window.removeEventListener(n, go, true); }); }; var go = function (e) { if (sent || !e.isTrusted) return; sent = true; stop(); if (e.target === input || (e.target && e.target.closest && e.target.closest('#aiChatBox button'))) return; if (typeof sendAiQuestion === 'function' && input.value.trim()) sendAiQuestion(); }; evs.forEach(function (n) { window.addEventListener(n, go, { capture: true, passive: true }); }); } } params.delete('q'); var rest = params.toString(); history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '')); }); if (false) { document.addEventListener('DOMContentLoaded', function () { var x = 0;
     });
   }
 </script>
@@ -1178,7 +1178,7 @@ body {
             if (currentUser) {
                 if (chatHistoryLoadedFor !== currentUser.id) {
                     chatHistoryLoadedFor = currentUser.id;
-                    loadChatHistory();
+                    window.chatHistoryReady = loadChatHistory();
                 }
             } else if (chatHistoryLoadedFor) {
                 chatHistoryLoadedFor = null;
@@ -1929,7 +1929,7 @@ if (!clientId) { clientId = (crypto.randomUUID ? crypto.randomUUID() : String(Da
             const asked = aiConversation
                 .filter(function (m) { return m.role === 'user'; })
                 .map(function (m) { return m.content.trim().toLowerCase(); });
-            const remaining = FOLLOW_UPS.filter(function (q) {
+            const remaining = (window.abaNextQs || []).concat(FOLLOW_UPS).filter(function (q) {
                 return asked.indexOf(q.trim().toLowerCase()) === -1;
             }).slice(0, 3);
             if (!remaining.length) { hideFollowUps(); return; }
@@ -1951,6 +1951,19 @@ if (!clientId) { clientId = (crypto.randomUUID ? crypto.randomUUID() : String(Da
             });
             el.style.display = 'flex';
         }
+        // Signed-in readers get their saved chat first, so it cannot wipe the new question.
+        async function askFromPage(input) {
+            const q = input.value;
+            try {
+                const { data } = await sb.auth.getSession();
+                if (data.session) {
+                    for (let i = 0; i < 20 && !window.chatHistoryReady; i++) await new Promise(function (r) { setTimeout(r, 100); });
+                    await window.chatHistoryReady;
+                }
+            } catch (err) {}
+            if (input.value === q && q.trim()) sendAiQuestion();
+        }
+
         async function sendAiQuestion() {
             const input = document.getElementById('aiInput');
             const question = input.value.trim();
@@ -2047,6 +2060,7 @@ if (!clientId) { clientId = (crypto.randomUUID ? crypto.randomUUID() : String(Da
                     showDailyLimitPlans(false);
                 }
 
+                input.placeholder = 'Ask another question';
                                 showFollowUps();
             } catch (err) {
                 document.getElementById(loadingId)?.remove();
